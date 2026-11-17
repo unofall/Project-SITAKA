@@ -1,0 +1,344 @@
+/* ==========================================================================
+   SIATAKA - TK Ade Irma Custom Styling
+   Theme: Modern Educational Kindergarten
+   Primary Colors:
+     - Primary Green: #2E7D5B
+     - Dark Green   : #1F5C43
+     - Light Green  : #E8F5EE
+     - Soft Mint    : #F2FAF5
+     - Accent Yellow: #F6C453
+     - Soft Orange  : #F59E6B
+   ========================================================================== */
+
+:root {
+  --sitaka-primary: #2E7D5B;
+  --sitaka-primary-rgb: 46, 125, 91;
+  --sitaka-dark: #1F5C43;
+  --sitaka-dark-rgb: 31, 92, 67;
+  --sitaka-light: #E8F5EE;
+  --sitaka-mint: #F2FAF5;
+  --sitaka-yellow: #F6C453;
+  --sitaka-orange: #F59E6B;
+  --sitaka-text: #1F2937;
+  --sitaka-muted: #6B7280;
+  --sitaka-white: #FFFFFF;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--sitaka-text);
+  background-color: var(--sitaka-mint);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: 'Nunito', 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  color: var(--sitaka-dark);
+}
+
+/* --------------------------------------------------------------------------
+   Background & Text Utilities
+   -------------------------------------------------------------------------- */
+.bg-sitaka-primary { background-color: var(--sitaka-primary) !important; }
+.bg-sitaka-dark    { background-color: var(--sitaka-dark) !important; }
+.bg-sitaka-light   { background-color: var(--sitaka-light) !important; }
+.bg-sitaka-mint    { background-color: var(--sitaka-mint) !important; }
+.bg-sitaka-yellow  { background-color: var(--sitaka-yellow) !important; }
+.bg-sitaka-orange  { background-color: var(--sitaka-orange) !important; }
+
+.text-sitaka-primary { color: var(--sitaka-primary) !important; }
+.text-sitaka-dark    { color: var(--sitaka-dark) !important; }
+.text-sitaka-yellow  { color: var(--sitaka-yellow) !important; }
+.text-sitaka-orange  { color: var(--sitaka-orange) !important; }
+.text-sitaka-muted   { color: var(--sitaka-muted) !important; }
+
+.border-sitaka-primary { border-color: var(--sitaka-primary) !important; }
+.border-sitaka-light   { border-color: var(--sitaka-light) !important; }
+.border-sitaka-dark    { border-color: var(--sitaka-dark) !important; }
+
+/* --------------------------------------------------------------------------
+   Border Radius Helpers (Friendly & Soft)
+   -------------------------------------------------------------------------- */
+.rounded-xl {
+  border-radius: 0.875rem !important;
+}
+.rounded-2xl {
+  border-radius: 1.25rem !important;
+}
+.rounded-3xl {
+  border-radius: 1.75rem !important;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+.btn-sitaka-primary {
+  background-color: var(--sitaka-primary);
+  color: #ffffff !important;
+  font-weight: 700;
+  border-radius: 0.875rem;
+  padding: 0.75rem 1.6rem;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 14px rgba(46, 125, 91, 0.25);
+}
+
+.btn-sitaka-primary:hover {
+  background-color: var(--sitaka-dark);
+  color: #ffffff !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(31, 92, 67, 0.35);
+}
+
+.btn-sitaka-outline {
+  background-color: transparent;
+  color: var(--sitaka-primary) !important;
+  font-weight: 700;
+  border: 2px solid var(--sitaka-primary);
+  border-radius: 0.875rem;
+  padding: 0.65rem 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.btn-sitaka-outline:hover {
+  background-color: var(--sitaka-primary);
+  color: #ffffff !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(46, 125, 91, 0.2);
+}
+
+.btn-sitaka-yellow {
+  background-color: var(--sitaka-yellow);
+  color: #1F2937 !important;
+  font-weight: 800;
+  border-radius: 0.875rem;
+  padding: 0.75rem 1.6rem;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 14px rgba(246, 196, 83, 0.35);
+}
+
+.btn-sitaka-yellow:hover {
+  background-color: #f3b631;
+  color: #111827 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(246, 196, 83, 0.45);
+}
+
+.btn-sitaka-ghost {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  font-weight: 700;
+  border-radius: 0.875rem;
+  padding: 0.75rem 1.5rem;
+  backdrop-filter: blur(8px);
+  transition: all 0.3s ease;
+}
+
+.btn-sitaka-ghost:hover {
+  background-color: #ffffff;
+  color: var(--sitaka-dark) !important;
+  transform: translateY(-2px);
+}
+
+/* --------------------------------------------------------------------------
+   Cards & Hover Effects
+   -------------------------------------------------------------------------- */
+.card-sitaka {
+  background-color: #ffffff;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(46, 125, 91, 0.08);
+  box-shadow: 0 8px 24px -4px rgba(31, 92, 67, 0.06);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+}
+
+.card-sitaka:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 36px -6px rgba(31, 92, 67, 0.12);
+  border-color: rgba(46, 125, 91, 0.2);
+}
+
+.card-feature {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-feature::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, var(--sitaka-primary), var(--sitaka-yellow));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.card-feature:hover::before {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Badges
+   -------------------------------------------------------------------------- */
+.badge-sitaka-light {
+  background-color: var(--sitaka-light);
+  color: var(--sitaka-dark);
+  font-weight: 700;
+  font-size: 0.825rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.badge-sitaka-yellow {
+  background-color: #FEF3D6;
+  color: #8C5302;
+  font-weight: 700;
+  font-size: 0.825rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 2rem;
+}
+
+.badge-sitaka-orange {
+  background-color: #FEEADF;
+  color: #B44615;
+  font-weight: 700;
+  font-size: 0.825rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 2rem;
+}
+
+/* --------------------------------------------------------------------------
+   Decorative Shapes & Blobs
+   -------------------------------------------------------------------------- */
+.blob-decor {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.blob-green {
+  background: rgba(232, 245, 238, 0.85);
+}
+
+.blob-yellow {
+  background: rgba(246, 196, 83, 0.25);
+}
+
+/* --------------------------------------------------------------------------
+   Navbar Styling
+   -------------------------------------------------------------------------- */
+.navbar-sitaka {
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  transition: all 0.3s ease;
+  border-bottom: 1px solid rgba(46, 125, 91, 0.08);
+}
+
+.navbar-sitaka.scrolled {
+  box-shadow: 0 10px 25px -5px rgba(31, 92, 67, 0.08);
+  padding-top: 0.6rem !important;
+  padding-bottom: 0.6rem !important;
+}
+
+.nav-link-sitaka {
+  font-weight: 600;
+  color: #374151 !important;
+  padding: 0.5rem 0.9rem !important;
+  border-radius: 0.6rem;
+  transition: all 0.2s ease;
+}
+
+.nav-link-sitaka:hover,
+.nav-link-sitaka.active {
+  color: var(--sitaka-primary) !important;
+  background-color: var(--sitaka-light);
+}
+
+/* --------------------------------------------------------------------------
+   Photo Frame & Gallery
+   -------------------------------------------------------------------------- */
+.gallery-item {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  cursor: pointer;
+}
+
+.gallery-item img {
+  transition: transform 0.4s ease;
+}
+
+.gallery-item:hover img {
+  transform: scale(1.06);
+}
+
+.gallery-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(31, 92, 67, 0.1) 0%, rgba(31, 92, 67, 0.8) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  display: flex;
+  align-items: flex-end;
+  padding: 1.25rem;
+  color: #ffffff;
+}
+
+.gallery-item:hover .gallery-overlay {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Back to top button
+   -------------------------------------------------------------------------- */
+.back-to-top {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background-color: var(--sitaka-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(46, 125, 91, 0.35);
+  border: none;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  z-index: 999;
+}
+
+.back-to-top.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.back-to-top:hover {
+  background-color: var(--sitaka-dark);
+  transform: translateY(-3px);
+}
