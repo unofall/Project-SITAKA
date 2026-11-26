@@ -1,497 +1,946 @@
-{{-- @extends('layouts.company-profile')
-
-@section('title', 'Formulir Pendaftaran Siswa Baru (PPDB) — TK Ade Irma')
-@section('meta_description', 'Formulir pendaftaran online peserta didik baru TK Ade Irma. Isi data anak, data orang tua, dan unggah berkas akta kelahiran, KK, serta pas foto anak.')
-
-@section('content') --}}
-
 <head>
-        <meta charset="UTF-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Masuk ke SIATAKA — TK Ade Irma</title>
+    <title>Formulir PPDB — TK Ade Irma</title>
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
-    <!-- Bootstrap 5.3 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <!-- SITAKA Custom CSS -->
     <link rel="stylesheet" href="{{ asset('assets/css/sitaka.css') }}">
-
-
     <style>
         body {
-            background-color: #F2FAF5;
+            background: #F2FAF5;
             min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
-        .auth-split-wrapper {
-            min-height: 100vh;
+
+        .ppdb-wrapper {
+            max-width: 950px;
+            margin: auto;
         }
-        .auth-sidebar {
-            background: linear-gradient(135deg, #1F5C43 0%, #2E7D5B 100%);
+
+        .ppdb-card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 10px 35px rgba(31, 92, 67, .08);
+        }
+
+        .stepper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
             position: relative;
-            overflow: hidden;
         }
-        .form-control-sitaka {
-            border-radius: 0.875rem;
-            padding: 0.75rem 1rem;
-            border: 1px solid rgba(46, 125, 91, 0.25);
-            background-color: #ffffff;
-            transition: all 0.2s ease;
+
+        .stepper::before {
+            content: "";
+            position: absolute;
+            height: 3px;
+            background: #e5eee8;
+            left: 10%;
+            right: 10%;
+            top: 21px;
+            z-index: 0;
         }
-        .form-control-sitaka:focus {
+
+        .step-item {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            flex: 1;
+        }
+
+        .step-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #e5eee8;
+            color: #789084;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            margin: auto auto 8px;
+            transition: .2s;
+        }
+
+        .step-item.active .step-circle,
+        .step-item.completed .step-circle {
+            background: #2E7D5B;
+            color: #fff;
+        }
+
+        .step-item.active .step-label {
+            color: #1F5C43;
+            font-weight: 800;
+        }
+
+        .step-label {
+            font-size: 12px;
+            color: #89978f;
+            font-weight: 600;
+        }
+
+        .step-content {
+            display: none;
+            animation: fadeIn .25s ease;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 16px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid rgba(46, 125, 91, .2);
+        }
+
+        .section-icon {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            border-radius: 13px;
+            background: #2E7D5B;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #244b39;
+            margin-bottom: 7px;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 11px;
+            padding: 11px 13px;
+            border: 1px solid rgba(46, 125, 91, .25);
+            font-size: 13px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
             border-color: #2E7D5B;
-            box-shadow: 0 0 0 4px rgba(46, 125, 91, 0.15);
-            outline: none;
+            box-shadow: 0 0 0 3px rgba(46, 125, 91, .12);
+        }
+
+        .input-group-text {
+            border-color: rgba(46, 125, 91, .25);
+        }
+
+        .upload-card {
+            background: #F2FAF5;
+            border: 1px solid rgba(46, 125, 91, .2);
+            border-radius: 15px;
+            padding: 18px;
+            height: 100%;
+        }
+
+        .upload-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #dcefe3;
+            color: #2E7D5B;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .step-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 30px;
+            padding-top: 22px;
+            border-top: 1px solid #edf2ee;
+        }
+
+        .btn-next {
+            background: #2E7D5B;
+            color: #fff;
+            border: 0;
+            border-radius: 11px;
+            padding: 11px 24px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .btn-next:hover {
+            background: #1F5C43;
+            color: #fff;
+        }
+
+        .btn-back {
+            background: #fff;
+            color: #2E7D5B;
+            border: 1px solid #2E7D5B;
+            border-radius: 11px;
+            padding: 11px 24px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .btn-back:hover {
+            background: #F2FAF5;
+            color: #1F5C43;
+        }
+
+        .review-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 10px 0;
+            border-bottom: 1px solid #edf2ee;
+            font-size: 13px;
+        }
+
+        .review-item span:first-child {
+            color: #718078;
+        }
+
+        .review-item strong {
+            color: #244b39;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 576px) {
+            .ppdb-card {
+                padding: 20px 15px;
+                border-radius: 18px;
+            }
+
+            .stepper {
+                margin-bottom: 25px;
+            }
+
+            .step-circle {
+                width: 36px;
+                height: 36px;
+                font-size: 13px;
+            }
+
+            .stepper::before {
+                top: 17px;
+            }
+
+            .step-label {
+                font-size: 10px;
+            }
+
+            .step-buttons {
+                flex-direction: column-reverse;
+            }
+
+            .step-buttons button,
+            .step-buttons a {
+                width: 100%;
+                text-align: center;
+            }
+
+            .section-heading h3 {
+                font-size: 15px;
+            }
         }
     </style>
 </head>
 
-<div class="container-fluid">
-    <section class="py-5 bg-sitaka-mint position-relative overflow-hidden border-success border-opacity-10">
-
-        <div class="container position-relative z-1 py-3 text-center">
+<div class="container-fluid px-3 px-md-4">
+    {{-- HEADER --}}
+    <section class="py-5 bg-sitaka-mint text-center">
+        <div class="container py-2">
             <h1 class="font-heading display-6 fw-black text-sitaka-dark mb-2">
                 Formulir Pendaftaran Siswa Baru
             </h1>
-            <p class="text-sitaka-muted lead fs-6 mx-auto mb-0" style="max-width: 680px;">
-                Lengkapi biodata calon siswa, data orang tua, serta unggah berkas persyaratan di bawah ini. Akun wali murid akan diaktivasi oleh Admin setelah berkas diverifikasi.
+            <p class="text-sitaka-muted mx-auto mb-0" style="max-width: 650px; font-size: 14px;">
+                Lengkapi formulir pendaftaran calon peserta didik TK Ade Irma
+                melalui beberapa tahapan berikut.
             </p>
         </div>
     </section>
 
-    <section class="pb-5 py-lg-6 bg-sitaka-mint">
-        <div class="container py-2">
-            <div class="row justify-content-center">
-                <div class="col-lg-10">
-                    <form id="formPendaftaranPPDB" action="#" method="POST" enctype="multipart/form-data" class="card-sitaka p-4 p-md-5 bg-white shadow-lg border-0 rounded-3xl" onsubmit="handlePPDBSubmit(event)">
-                        @csrf
+    <section class="py-3 py-md-5 bg-sitaka-mint">
+        <div class="ppdb-wrapper">
 
-                        {{-- ==================================================
-                             BAGIAN 1: DATA CALON SISWA
-                             ================================================== --}}
-                        <div class="mb-5">
-                            <div class="d-flex align-items-center gap-3 pb-3 mb-4 border-bottom border-success border-opacity-25">
-                                <div class="rounded-2xl bg-sitaka-primary text-white font-heading fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
-                                    01
-                                </div>
-                                <div>
-                                    <h3 class="font-heading fs-5 fw-bold text-sitaka-dark mb-0">Data Calon Peserta Didik</h3>
-                                    <small class="text-muted">Pastikan data anak sesuai dengan Akta Kelahiran dan Kartu Keluarga.</small>
-                                </div>
-                            </div>
+            <form id="formPendaftaranPPDB" action="#" method="POST" enctype="multipart/form-data"
+                class="ppdb-card">
+                @csrf
+                {{-- STEPPER --}}
+                <div class="stepper">
+                    <div class="step-item active" data-step="1">
+                        <div class="step-circle">1</div>
+                        <div class="step-label">Data Siswa</div>
+                    </div>
 
-                            <div class="row g-3">
-                                {{-- NIK Anak --}}
-                                <div class="col-md-6">
-                                    <label for="nik_anak" class="form-label small fw-bold text-sitaka-dark">
-                                        NIK Calon Siswa (16 Digit) <span class="text-danger">*</span>
-                                    </label>
-                                    <div class="input-group">
-                                        <span class="input-group-text bg-light border-end-0 rounded-start-xl text-muted">
-                                            <i class="bi bi-card-text"></i>
-                                        </span>
-                                        <input type="text" id="nik_anak" name="nik_anak" required minlength="16" maxlength="16" pattern="[0-9]{16}"
-                                               class="form-control rounded-end-xl shadow-none py-2.5 border-success border-opacity-25"
-                                               placeholder="Contoh: 3171012345670001">
-                                    </div>
-                                </div>
+                    <div class="step-item" data-step="2">
+                        <div class="step-circle">2</div>
+                        <div class="step-label">Orang Tua</div>
+                    </div>
 
-                                {{-- Jenjang Kelas --}}
-                                <div class="col-md-6">
-                                    <label for="jenjang_kelas" class="form-label small fw-bold text-sitaka-dark">
-                                        Pilihan Kelompok Kelas <span class="text-danger">*</span>
-                                    </label>
-                                    <select id="jenjang_kelas" name="jenjang_kelas" required class="form-select rounded-xl shadow-none py-2.5 border-success border-opacity-25">
-                                        <option value="" selected disabled>Pilih Jenjang Kelas</option>
-                                        <option value="TK A">TK A (Usia 4 – 5 Tahun)</option>
-                                        <option value="TK B">TK B (Usia 5 – 6 Tahun)</option>
-                                    </select>
-                                </div>
+                    <div class="step-item" data-step="3">
+                        <div class="step-circle">3</div>
+                        <div class="step-label">Berkas</div>
+                    </div>
 
-                                {{-- Nama Lengkap Anak --}}
-                                <div class="col-md-8">
-                                    <label for="nama_lengkap_anak" class="form-label small fw-bold text-sitaka-dark">
-                                        Nama Lengkap Calon Siswa <span class="text-danger">*</span>
-                                    </label>
-                                    <input type="text" id="nama_lengkap_anak" name="nama_lengkap_anak" required
-                                           class="form-control rounded-xl shadow-none py-2.5 border-success border-opacity-25"
-                                           placeholder="Nama lengkap sesuai Akta Kelahiran">
-                                </div>
-
-                                {{-- Jenis Kelamin --}}
-                                <div class="col-md-4">
-                                    <label class="form-label small fw-bold text-sitaka-dark d-block">
-                                        Jenis Kelamin <span class="text-danger">*</span>
-                                    </label>
-                                    <div class="d-flex gap-4 pt-1">
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="jenis_kelamin" id="jk_l" value="Laki-laki" required>
-                                            <label class="form-check-label small" for="jk_l">Laki-laki</label>
-                                        </div>
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="jenis_kelamin" id="jk_p" value="Perempuan">
-                                            <label class="form-check-label small" for="jk_p">Perempuan</label>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {{-- Tempat Lahir --}}
-                                <div class="col-md-6">
-                                    <label for="tempat_lahir" class="form-label small fw-bold text-sitaka-dark">
-                                        Tempat Lahir <span class="text-danger">*</span>
-                                    </label>
-                                    <input type="text" id="tempat_lahir" name="tempat_lahir" required
-                                           class="form-control rounded-xl shadow-none py-2.5 border-success border-opacity-25"
-                                           placeholder="Kota kelahiran">
-                                </div>
-
-                                {{-- Tanggal Lahir --}}
-                                <div class="col-md-6">
-                                    <label for="tanggal_lahir" class="form-label small fw-bold text-sitaka-dark">
-                                        Tanggal Lahir <span class="text-danger">*</span>
-                                    </label>
-                                    <input type="date" id="tanggal_lahir" name="tanggal_lahir" required
-                                           class="form-control rounded-xl shadow-none py-2.5 border-success border-opacity-25">
-                                </div>
-
-                                {{-- Agama --}}
-                                <div class="col-md-4">
-                                    <label for="agama" class="form-label small fw-bold text-sitaka-dark">
-                                        Agama <span class="text-danger">*</span>
-                                    </label>
-                                    <select id="agama" name="agama" required class="form-select rounded-xl shadow-none py-2.5 border-success border-opacity-25">
-                                        <option value="" selected disabled>Pilih Agama</option>
-                                        <option value="Islam">Islam</option>
-                                        <option value="Kristen Protestan">Kristen Protestan</option>
-                                        <option value="Katolik">Katolik</option>
-                                        <option value="Hindu">Hindu</option>
-                                        <option value="Buddha">Buddha</option>
-                                        <option value="Konghucu">Konghucu</option>
-                                    </select>
-                                </div>
-
-                                {{-- Anak Ke- --}}
-                                <div class="col-md-4">
-                                    <label for="anak_ke" class="form-label small fw-bold text-sitaka-dark">
-                                        Anak Ke- <span class="text-danger">*</span>
-                                    </label>
-                                    <input type="number" id="anak_ke" name="anak_ke" min="1" max="15" required
-                                           class="form-control rounded-xl shadow-none py-2.5 border-success border-opacity-25" placeholder="1">
-                                </div>
-
-                                {{-- Jumlah Saudara --}}
-                                <div class="col-md-4">
-                                    <label for="jumlah_saudara" class="form-label small fw-bold text-sitaka-dark">
-                                        Jumlah Saudara Kandung
-                                    </label>
-                                    <input type="number" id="jumlah_saudara" name="jumlah_saudara" min="0" max="15"
-                                           class="form-control rounded-xl shadow-none py-2.5 border-success border-opacity-25" placeholder="0">
-                                </div>
-                            </div>
-                        </div>
-
-
-                        {{-- ==================================================
-                             BAGIAN 2: DATA ORANG TUA / WALI
-                             ================================================== --}}
-                        <div class="mb-5">
-                            <div class="d-flex align-items-center gap-3 pb-3 mb-4 border-bottom border-success border-opacity-25">
-                                <div class="rounded-2xl bg-sitaka-primary text-white font-heading fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
-                                    02
-                                </div>
-                                <div>
-                                    <h3 class="font-heading fs-5 fw-bold text-sitaka-dark mb-0">Data Orang Tua / Wali Murid</h3>
-                                    <small class="text-muted">Data kontak untuk pemberitahuan seleksi, verifikasi, dan administrasi sekolah.</small>
-                                </div>
-                            </div>
-
-                            <div class="row g-3">
-                                {{-- Nama Ayah --}}
-                                <div class="col-md-6">
-                                    <label for="nama_ayah" class="form-label small fw-bold text-sitaka-dark">
-                                        Nama Lengkap Ayah Kandung <span class="text-danger">*</span>
-                                    </label>
-                                    <input type="text" id="nama_ayah" name="nama_ayah" required
-                                           class="form-control rounded-xl shadow-none py-2.5 border-success border-opacity-25"
-                                           placeholder="Nama ayah sesuai KTP">
-                                </div>
-
-                                {{-- Pekerjaan Ayah --}}
-                                <div class="col-md-6">
-                                    <label for="pekerjaan_ayah" class="form-label small fw-bold text-sitaka-dark">
-                                        Pekerjaan Ayah <span class="text-danger">*</span>
-                                    </label>
-                                    <input type="text" id="pekerjaan_ayah" name="pekerjaan_ayah" required
-                                           class="form-control rounded-xl shadow-none py-2.5 border-success border-opacity-25"
-                                           placeholder="Contoh: Karyawan Swasta / Wiraswasta / PNS">
-                                </div>
-
-                                {{-- Nama Ibu --}}
-                                <div class="col-md-6">
-                                    <label for="nama_ibu" class="form-label small fw-bold text-sitaka-dark">
-                                        Nama Lengkap Ibu Kandung <span class="text-danger">*</span>
-                                    </label>
-                                    <input type="text" id="nama_ibu" name="nama_ibu" required
-                                           class="form-control rounded-xl shadow-none py-2.5 border-success border-opacity-25"
-                                           placeholder="Nama ibu sesuai KTP">
-                                </div>
-
-                                {{-- Pekerjaan Ibu --}}
-                                <div class="col-md-6">
-                                    <label for="pekerjaan_ibu" class="form-label small fw-bold text-sitaka-dark">
-                                        Pekerjaan Ibu <span class="text-danger">*</span>
-                                    </label>
-                                    <input type="text" id="pekerjaan_ibu" name="pekerjaan_ibu" required
-                                           class="form-control rounded-xl shadow-none py-2.5 border-success border-opacity-25"
-                                           placeholder="Contoh: Ibu Rumah Tangga / Guru / Dokter">
-                                </div>
-
-                                {{-- Nomor WhatsApp Aktif --}}
-                                <div class="col-md-6">
-                                    <label for="no_whatsapp" class="form-label small fw-bold text-sitaka-dark">
-                                        Nomor WhatsApp Aktif Wali <span class="text-danger">*</span>
-                                    </label>
-                                    <div class="input-group">
-                                        <span class="input-group-text bg-light border-end-0 rounded-start-xl text-success">
-                                            <i class="bi bi-whatsapp"></i>
-                                        </span>
-                                        <input type="tel" id="no_whatsapp" name="no_whatsapp" required
-                                               class="form-control rounded-end-xl shadow-none py-2.5 border-success border-opacity-25"
-                                               placeholder="Contoh: 081234567890">
-                                    </div>
-                                    <small class="text-muted" style="font-size: 0.72rem;">Nomor ini digunakan untuk notifikasi status pendaftaran dan surat panggilan.</small>
-                                </div>
-
-                                {{-- Email Orang Tua --}}
-                                <div class="col-md-6">
-                                    <label for="email_ortu" class="form-label small fw-bold text-sitaka-dark">
-                                        Alamat Email Orang Tua (Opsional)
-                                    </label>
-                                    <div class="input-group">
-                                        <span class="input-group-text bg-light border-end-0 rounded-start-xl text-muted">
-                                            <i class="bi bi-envelope"></i>
-                                        </span>
-                                        <input type="email" id="email_ortu" name="email_ortu"
-                                               class="form-control rounded-end-xl shadow-none py-2.5 border-success border-opacity-25"
-                                               placeholder="orangtua@gmail.com">
-                                    </div>
-                                </div>
-
-                                {{-- Alamat Domisili --}}
-                                <div class="col-12">
-                                    <label for="alamat_domisili" class="form-label small fw-bold text-sitaka-dark">
-                                        Alamat Lengkap Domisili / Tempat Tinggal <span class="text-danger">*</span>
-                                    </label>
-                                    <textarea id="alamat_domisili" name="alamat_domisili" rows="3" required
-                                              class="form-control rounded-xl shadow-none border-success border-opacity-25"
-                                              placeholder="Jl. Nama Jalan No. XX, RT 00 / RW 00, Kelurahan, Kecamatan, Kota / Kabupaten"></textarea>
-                                </div>
-                            </div>
-                        </div>
-
-
-                        {{-- ==================================================
-                             BAGIAN 3: UNGGAH DOKUMEN PERSYARATAN
-                             ================================================== --}}
-                        <div class="mb-5">
-                            <div class="d-flex align-items-center gap-3 pb-3 mb-4 border-bottom border-success border-opacity-25">
-                                <div class="rounded-2xl bg-sitaka-primary text-white font-heading fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
-                                    03
-                                </div>
-                                <div>
-                                    <h3 class="font-heading fs-5 fw-bold text-sitaka-dark mb-0">Unggah Berkas Persyaratan</h3>
-                                    <small class="text-muted">Format yang didukung: JPG, PNG, atau PDF (Ukuran maks. 2MB per berkas).</small>
-                                </div>
-                            </div>
-
-                            <div class="row g-4">
-                                {{-- Berkas 1: Akta Kelahiran --}}
-                                <div class="col-md-4 ">
-                                    <div class="p-3 rounded-2xl bg-sitaka-mint border border-success border-opacity-20 h-100 d-flex flex-column">
-                                        <div class="d-flex align-items-center gap-2 mb-2">
-                                            <i class="bi bi-file-earmark-person text-sitaka-primary fs-4"></i>
-                                            <strong class="text-sitaka-dark small">Akta Kelahiran <span class="text-danger">*</span></strong>
-                                        </div>
-                                        <p class="text-muted mb-3 flex-grow-1" style="font-size: 0.75rem;">Scan atau foto jelas akta kelahiran anak.</p>
-                                        <input type="file" id="berkas_akta" name="berkas_akta" required accept=".jpg,.jpeg,.png,.pdf"
-                                               class="form-control form-control-sm rounded-xl border-success border-opacity-25">
-                                    </div>
-                                </div>
-
-                                {{-- Berkas 2: Kartu Keluarga --}}
-                                <div class="col-md-4">
-                                    <div class="p-3 rounded-2xl bg-sitaka-mint border border-success border-opacity-20 h-100 d-flex flex-column">
-                                        <div class="d-flex align-items-center gap-2 mb-2">
-                                            <i class="bi bi-people text-sitaka-primary fs-4"></i>
-                                            <strong class="text-sitaka-dark small">Kartu Keluarga (KK) <span class="text-danger">*</span></strong>
-                                        </div>
-                                        <p class="text-muted mb-3 flex-grow-1" style="font-size: 0.75rem;">Scan atau foto jelas kartu keluarga terbaru.</p>
-                                        <input type="file" id="berkas_kk" name="berkas_kk" required accept=".jpg,.jpeg,.png,.pdf"
-                                               class="form-control form-control-sm rounded-xl border-success border-opacity-25">
-                                    </div>
-                                </div>
-
-                                {{-- Berkas 3: Pas Foto Anak --}}
-                                <div class="col-md-4">
-                                    <div class="p-3 rounded-2xl bg-sitaka-mint border border-success border-opacity-20 h-100 d-flex flex-column">
-                                        <div class="d-flex align-items-center gap-2 mb-2">
-                                            <i class="bi bi-image text-sitaka-primary fs-4"></i>
-                                            <strong class="text-sitaka-dark small">Pas Foto Berwarna Anak <span class="text-danger">*</span></strong>
-                                        </div>
-                                        <p class="text-muted mb-3 flex-grow-1" style="font-size: 0.75rem;">Pas foto 3x4 latar belakang merah / biru.</p>
-                                        <input type="file" id="berkas_foto" name="berkas_foto" required accept=".jpg,.jpeg,.png"
-                                               class="form-control form-control-sm rounded-xl border-success border-opacity-25">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-
-                        {{-- ==================================================
-                             PERSETUJUAN & TOMBOL KIRIM
-                             ================================================== --}}
-                        <div class="p-4 rounded-2xl bg-light mb-4">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="pernyataan_ortu" required>
-                                <label class="form-check-label small text-muted user-select-none" for="pernyataan_ortu">
-                                    Dengan ini saya menyatakan bahwa data calon siswa dan orang tua yang saya isikan adalah benar dan valid sesuai dokumen resmi. Saya bersedia mengikuti seluruh tahapan seleksi dan ketentuan PPDB di <strong>TK Ade Irma</strong>.
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3">
-                            <a href="{{ route('ppdb.info') }}" class="btn btn-sitaka-outline w-100 w-sm-auto">
-                                Kembali ke Informasi
-                            </a>
-                            <button type="submit" class="btn btn-sitaka-primary btn-lg w-100 w-sm-auto px-5 ">
-                                 Kirim Formulir Pendaftaran
-                            </button>
-                        </div>
-                    </form>
+                    <div class="step-item" data-step="4">
+                        <div class="step-circle">4</div>
+                        <div class="step-label">Konfirmasi</div>
+                    </div>
                 </div>
-            </div>
+
+                {{-- =========================================
+                     STEP 1: DATA CALON SISWA
+                ========================================== --}}
+                <div class="step-content active" data-content="1">
+
+                    <div class="section-heading">
+                        <div class="section-icon">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-heading fw-bold text-sitaka-dark mb-1 fs-5">
+                                Data Calon Peserta Didik
+                            </h3>
+                            <small class="text-muted">
+                                Isi identitas calon siswa sesuai dokumen resmi.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label for="nik_anak" class="form-label">
+                                NIK Calon Siswa (16 Digit) <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="nik_anak" name="nik_anak" class="form-control" minlength="16"
+                                maxlength="16"pattern="[0-9]{16}" inputmode="numeric"
+                                placeholder="Masukkan 16 digit NIK" required>
+                        </div>
+
+                        {{-- <div class="col-md-6">
+                            <label for="jenjang_kelas" class="form-label">
+                                Pilihan Kelompok Kelas <span class="text-danger">*</span>
+                            </label>
+                            <select id="jenjang_kelas" name="jenjang_kelas" class="form-select" required>
+                                <option value="" selected disabled>Pilih Jenjang Kelas</option>
+                                <option value="TK A">TK A (Usia 4–5 Tahun)</option>
+                                <option value="TK B">TK B (Usia 5–6 Tahun)</option>
+                            </select>
+                        </div> --}}
+
+                        <div class="col-md-6">
+                            <label for="nama_lengkap_anak" class="form-label">
+                                Nama Lengkap Calon Siswa <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="nama_lengkap_anak" name="nama_lengkap_anak" class="form-control"
+                                placeholder="Nama sesuai Akta Kelahiran" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="tempat_lahir" class="form-label">
+                                Tempat Lahir <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="tempat_lahir" name="tempat_lahir" class="form-control"
+                                placeholder="Kota kelahiran" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="tanggal_lahir" class="form-label">
+                                Tanggal Lahir <span class="text-danger">*</span>
+                            </label>
+                            <input type="date" id="tanggal_lahir" name="tanggal_lahir" class="form-control" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label d-block">
+                                Jenis Kelamin <span class="text-danger">*</span>
+                            </label>
+                            <div class="d-flex gap-3 pt-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="jenis_kelamin" id="jk_l"
+                                        value="Laki-laki" required>
+                                    <label class="form-check-label small" for="jk_l">
+                                        Laki-laki
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="jenis_kelamin"
+                                        id="jk_p" value="Perempuan">
+                                    <label class="form-check-label small" for="jk_p">
+                                        Perempuan
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="agama" class="form-label">
+                                Agama <span class="text-danger">*</span>
+                            </label>
+                            <select id="agama" name="agama" class="form-select" required>
+                                <option value="" selected disabled>Pilih Agama</option>
+                                <option value="Islam">Islam</option>
+                                <option value="Kristen Protestan">Kristen Protestan</option>
+                                <option value="Katolik">Katolik</option>
+                                <option value="Hindu">Hindu</option>
+                                <option value="Buddha">Buddha</option>
+                                <option value="Konghucu">Konghucu</option>
+                            </select>
+                        </div>
+
+                        {{-- UKURAN BAJU --}}
+                        <div class="col-md-8">
+                            <label for="ukuran_baju" class="form-label">
+                                Ukuran Baju Seragam <span class="text-danger">*</span>
+                            </label>
+                            <select id="ukuran_baju" name="ukuran_baju" class="form-select" required>
+                                <option value="" selected disabled>Pilih Ukuran Baju</option>
+                                <option value="S">S</option>
+                                <option value="M">M</option>
+                                <option value="L">L</option>
+                                <option value="XL">XL</option>
+                                <option value="Jumbo">Jumbo</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="anak_ke" class="form-label">
+                                Anak Ke- <span class="text-danger">*</span>
+                            </label>
+                            <input type="number" id="anak_ke" name="anak_ke" min="1" max="15"
+                                class="form-control" placeholder="Contoh: 1" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="jumlah_saudara" class="form-label">
+                                Jumlah Saudara Kandung
+                            </label>
+                            <input type="number" id="jumlah_saudara" name="jumlah_saudara" min="0"
+                                max="15" class="form-control" placeholder="Contoh: 2">
+                        </div>
+
+                    </div>
+                </div>
+
+                {{-- =========================================
+                     STEP 2: DATA ORANG TUA
+                ========================================== --}}
+                <div class="step-content" data-content="2">
+
+                    <div class="section-heading">
+                        <div class="section-icon">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-heading fw-bold text-sitaka-dark mb-1 fs-5">
+                                Data Orang Tua / Wali Murid
+                            </h3>
+                            <small class="text-muted">
+                                Lengkapi data orang tua sebagai kontak utama sekolah.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label for="nama_ayah" class="form-label">
+                                Nama Lengkap Ayah Kandung <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="nama_ayah" name="nama_ayah" class="form-control"
+                                placeholder="Nama ayah sesuai KTP" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="pekerjaan_ayah" class="form-label">
+                                Pekerjaan Ayah <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="pekerjaan_ayah" name="pekerjaan_ayah" class="form-control"
+                                placeholder="Contoh: Karyawan Swasta" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="nama_ibu" class="form-label">
+                                Nama Lengkap Ibu Kandung <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="nama_ibu" name="nama_ibu" class="form-control"
+                                placeholder="Nama ibu sesuai KTP" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="pekerjaan_ibu" class="form-label">
+                                Pekerjaan Ibu <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="pekerjaan_ibu" name="pekerjaan_ibu" class="form-control"
+                                placeholder="Contoh: Ibu Rumah Tangga" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="no_whatsapp" class="form-label">
+                                Nomor WhatsApp Aktif Wali <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-success">
+                                    <i class="bi bi-whatsapp"></i>
+                                </span>
+                                <input type="tel" id="no_whatsapp" name="no_whatsapp" class="form-control"
+                                    placeholder="Contoh: 081234567890" required>
+                            </div>
+                            <small class="text-muted">
+                                Digunakan untuk notifikasi pendaftaran.
+                            </small>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="email_ortu" class="form-label">
+                                Alamat Email Orang Tua (Opsional)
+                            </label>
+                            <input type="email" id="email_ortu" name="email_ortu" class="form-control"
+                                placeholder="orangtua@gmail.com">
+                        </div>
+
+                        <div class="col-12">
+                            <label for="alamat_domisili" class="form-label">
+                                Alamat Lengkap Domisili <span class="text-danger">*</span>
+                            </label>
+                            <textarea id="alamat_domisili" name="alamat_domisili" rows="3" class="form-control"
+                                placeholder="Nama jalan, RT/RW, kelurahan, kecamatan, kota/kabupaten" required></textarea>
+                        </div>
+
+                    </div>
+                </div>
+
+                {{-- =========================================
+                     STEP 3: UNGGAH BERKAS
+                ========================================== --}}
+                <div class="step-content" data-content="3">
+
+                    <div class="section-heading">
+                        <div class="section-icon">
+                            <i class="bi bi-cloud-arrow-up-fill"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-heading fw-bold text-sitaka-dark mb-1 fs-5">
+                                Unggah Berkas Persyaratan
+                            </h3>
+                            <small class="text-muted">
+                                Unggah dokumen dengan gambar yang jelas dan mudah dibaca.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info border-0 rounded-3 small">
+                        <i class="bi bi-info-circle-fill me-1"></i>
+                        Format berkas JPG, JPEG, PNG, atau PDF. Maksimal ukuran 2 MB per berkas.
+                    </div>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <div class="upload-card">
+                                <div class="upload-icon">
+                                    <i class="bi bi-file-earmark-person"></i>
+                                </div>
+                                <label for="berkas_akta" class="form-label">
+                                    Akta Kelahiran <span class="text-danger">*</span>
+                                </label>
+                                <p class="text-muted small">
+                                    Scan atau foto Akta Kelahiran anak.
+                                </p>
+                                <input type="file" id="berkas_akta" name="berkas_akta"
+                                    class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.pdf" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="upload-card">
+                                <div class="upload-icon">
+                                    <i class="bi bi-people"></i>
+                                </div>
+                                <label for="berkas_kk" class="form-label">
+                                    Kartu Keluarga <span class="text-danger">*</span>
+                                </label>
+                                <p class="text-muted small">
+                                    Scan atau foto Kartu Keluarga terbaru.
+                                </p>
+                                <input type="file" id="berkas_kk" name="berkas_kk"
+                                    class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.pdf" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="upload-card">
+                                <div class="upload-icon">
+                                    <i class="bi bi-image"></i>
+                                </div>
+                                <label for="berkas_foto" class="form-label">
+                                    Pas Foto Anak <span class="text-danger">*</span>
+                                </label>
+                                <p class="text-muted small">
+                                    Pas foto berwarna ukuran 3x4.
+                                </p>
+                                <input type="file" id="berkas_foto" name="berkas_foto"
+                                    class="form-control form-control-sm" accept=".jpg,.jpeg,.png" required>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                {{-- =========================================
+                     STEP 4: KONFIRMASI
+                ========================================== --}}
+                <div class="step-content" data-content="4">
+
+                    <div class="section-heading">
+                        <div class="section-icon">
+                            <i class="bi bi-clipboard-check-fill"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-heading fw-bold text-sitaka-dark mb-1 fs-5">
+                                Konfirmasi Pendaftaran
+                            </h3>
+                            <small class="text-muted">
+                                Periksa kembali data sebelum mengirim formulir.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-sitaka-primary mb-2">
+                            <i class="bi bi-person-fill me-1"></i> Data Calon Siswa
+                        </h6>
+                        <div class="review-item">
+                            <span>NIK Anak</span>
+                            <strong id="review_nik">-</strong>
+                        </div>
+                        <div class="review-item">
+                            <span>Nama Lengkap</span>
+                            <strong id="review_nama">-</strong>
+                        </div>
+                        <div class="review-item">
+                            <span>Kelompok Kelas</span>
+                            <strong id="review_kelas">-</strong>
+                        </div>
+                        <div class="review-item">
+                            <span>Jenis Kelamin</span>
+                            <strong id="review_jk">-</strong>
+                        </div>
+                        <div class="review-item">
+                            <span>Tempat, Tanggal Lahir</span>
+                            <strong id="review_lahir">-</strong>
+                        </div>
+                        <div class="review-item">
+                            <span>Agama</span>
+                            <strong id="review_agama">-</strong>
+                        </div>
+                        <div class="review-item">
+                            <span>Ukuran Baju</span>
+                            <strong id="review_baju">-</strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-sitaka-primary mb-2">
+                            <i class="bi bi-people-fill me-1"></i> Data Orang Tua
+                        </h6>
+                        <div class="review-item">
+                            <span>Nama Ayah</span>
+                            <strong id="review_ayah">-</strong>
+                        </div>
+                        <div class="review-item">
+                            <span>Nama Ibu</span>
+                            <strong id="review_ibu">-</strong>
+                        </div>
+                        <div class="review-item">
+                            <span>WhatsApp</span>
+                            <strong id="review_wa">-</strong>
+                        </div>
+                        <div class="review-item">
+                            <span>Email</span>
+                            <strong id="review_email">-</strong>
+                        </div>
+                        <div class="review-item">
+                            <span>Alamat</span>
+                            <strong id="review_alamat">-</strong>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-sitaka-mint rounded-3 mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="pernyataan_ortu" required>
+                            <label class="form-check-label small text-sitaka-dark" for="pernyataan_ortu">
+                                Saya menyatakan bahwa seluruh data yang diisi
+                                adalah benar dan sesuai dokumen resmi. Saya
+                                bersedia mengikuti ketentuan PPDB TK Ade Irma.
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+
+                {{-- NAVIGASI --}}
+                <div class="step-buttons">
+                    <button type="button" id="btnPrevious" class="btn-back" style="display:none;">
+                        <i class="bi bi-arrow-left me-1"></i> Kembali
+                    </button>
+
+                    <a href="{{ route('ppdb.info') }}" style="text-decoration:none;" id="btnCancel"
+                        class="btn-back">
+                        Kembali ke Informasi
+                    </a>
+
+                    <button type="button" id="btnNext" class="btn-next ms-auto">
+                        Selanjutnya <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+
+                    <button type="submit" id="btnSubmit" class="btn-next ms-auto" style="display:none;">
+                        <i class="bi bi-send-fill me-1"></i>
+                        Kirim Formulir
+                    </button>
+                </div>
+
+            </form>
         </div>
     </section>
+</div>
 
-
-    <div class="modal fade" id="modalSuksesPPDB" tabindex="-1" aria-labelledby="modalSuksesPPDBLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content rounded-3xl border-0 overflow-hidden shadow-2xl">
-                <div class="modal-header bg-sitaka-primary text-white border-0 py-3 px-4">
-                    <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-check-circle-fill fs-4 text-warning"></i>
-                        <h5 class="modal-title font-heading fw-bold fs-6 mb-0" id="modalSuksesPPDBLabel">Pendaftaran Berhasil Dikirim!</h5>
-                    </div>
+{{-- MODAL SUKSES --}}
+<div class="modal fade" id="modalSuksesPPDB" tabindex="-1" aria-labelledby="modalSuksesPPDBLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-body text-center p-4 p-md-5">
+                <div class="rounded-circle bg-success bg-opacity-10 text-success
+                            d-flex align-items-center justify-content-center mx-auto mb-3"
+                    style="width:70px;height:70px;">
+                    <i class="bi bi-check-circle-fill fs-1"></i>
                 </div>
 
-                <div class="modal-body p-4 p-md-5 bg-white">
-                    <div class="text-center mb-4">
-                        <div class="rounded-circle bg-sitaka-light text-sitaka-primary mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 72px; height: 72px;">
-                            <i class="bi bi-patch-check-fill fs-1 text-sitaka-primary"></i>
-                        </div>
-                        <h3 class="font-heading fs-4 fw-black text-sitaka-dark mb-1">Terima Kasih, Formulir Telah Diterima!</h3>
-                        <p class="text-sitaka-muted small mb-0">
-                            Data calon siswa telah tersimpan di sistem SIATAKA dan menunggu verifikasi berkas oleh admin/panitia.
-                        </p>
-                    </div>
+                <h4 class="font-heading fw-bold text-sitaka-dark">
+                    Formulir Berhasil Dikirim!
+                </h4>
+                <p class="text-muted small">
+                    Terima kasih telah melakukan pendaftaran di TK Ade Irma.
+                    Silakan tunggu proses verifikasi berkas oleh admin.
+                </p>
 
-                    {{-- Kartu Bukti Pendaftaran Sementara --}}
-                    <div class="card-sitaka p-4 rounded-2xl bg-sitaka-mint border-success border-opacity-25 mb-4 position-relative overflow-hidden">
-                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-success border-opacity-15">
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="rounded-xl d-flex align-items-center justify-content-center shadow-sm" style="width: 32px; height: 32px; background: #2E7D5B; color: #fff;">
-                                    <span class="font-heading fw-bold small">S</span>
-                                </div>
-                                <span class="font-heading fw-bold text-sitaka-dark small">TANDA BUKTI PENDAFTARAN PPDB</span>
-                            </div>
-                            <span class="badge bg-warning text-dark fw-bold rounded-pill px-2.5 py-1 small">MENUNGGU VERIFIKASI</span>
-                        </div>
-
-                        <div class="row g-3 small">
-                            <div class="col-sm-6">
-                                <span class="text-muted d-block" style="font-size: 0.725rem;">Nomor Registrasi PPDB:</span>
-                                <strong class="font-heading text-sitaka-primary fs-5" id="resNoPendaftaran">PPDB-2026-008</strong>
-                            </div>
-                            <div class="col-sm-6">
-                                <span class="text-muted d-block" style="font-size: 0.725rem;">NIK Siswa (Akun Login Anda Nanti):</span>
-                                <strong class="font-heading text-sitaka-dark fs-5" id="resNikAnak">3171012345670001</strong>
-                            </div>
-                            <div class="col-sm-6">
-                                <span class="text-muted d-block" style="font-size: 0.725rem;">Nama Calon Siswa:</span>
-                                <strong class="text-sitaka-dark" id="resNamaAnak">-</strong>
-                            </div>
-                            <div class="col-sm-6">
-                                <span class="text-muted d-block" style="font-size: 0.725rem;">Pilihan Kelompok:</span>
-                                <strong class="text-sitaka-dark" id="resJenjang">-</strong>
-                            </div>
-                            <div class="col-sm-6">
-                                <span class="text-muted d-block" style="font-size: 0.725rem;">Nomor WhatsApp Wali:</span>
-                                <strong class="text-sitaka-dark" id="resWhatsapp">-</strong>
-                            </div>
-                            <div class="col-sm-6">
-                                <span class="text-muted d-block" style="font-size: 0.725rem;">Tanggal Pendaftaran:</span>
-                                <strong class="text-sitaka-dark">{{ date('d F Y, H:i') }} WIB</strong>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Instruksi Login NIK Anak --}}
-                    <div class="p-3 rounded-2xl bg-light border border-light small text-muted mb-4">
-                        <strong class="text-sitaka-dark d-block mb-1">
-                            <i class="bi bi-key-fill text-warning me-1"></i> Cara Masuk ke Portal SIATAKA Setelah Diverifikasi:
-                        </strong>
-                        <ul class="mb-0 ps-3">
-                            <li>Super Admin / Admin akan memeriksa keaslian berkas dalam 1–2 hari kerja.</li>
-                            <li>Admin akan menambahkan akun Anda ke dalam sistem dan mengirimkan konfirmasi via WhatsApp.</li>
-                            <li>Setelah diverifikasi, Anda dapat login di halaman <strong>Masuk</strong> menggunakan <strong>NIK Anak</strong> dan kata sandi tanggal lahir anak (Format: <code>DDMMYYYY</code>).</li>
-                        </ul>
-                    </div>
-
-                    <div class="d-flex flex-wrap justify-content-center gap-3">
-                        <button type="button" class="btn btn-sitaka-outline" onclick="window.print()">
-                            <i class="bi bi-printer-fill"></i> Cetak Bukti Pendaftaran
-                        </button>
-                        <a href="" class="btn btn-sitaka-primary">
-                            <i class="bi bi-house-door-fill"></i> Selesai & Kembali ke Beranda
-                        </a>
-                    </div>
+                <div class="bg-sitaka-mint rounded-3 p-3 mb-3 text-start">
+                    <small class="text-muted d-block">NIK Calon Siswa</small>
+                    <strong id="successNik">-</strong>
+                    <hr>
+                    <small class="text-muted d-block">Nama Calon Siswa</small>
+                    <strong id="successNama">-</strong>
                 </div>
+
+                <button type="button" class="btn-next w-100" data-bs-dismiss="modal">
+                    Selesai
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-{{-- Vanilla JS Handler --}}
-@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 <script>
-    function handlePPDBSubmit(e) {
-        e.preventDefault();
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('formPendaftaranPPDB');
+        const contents = document.querySelectorAll('.step-content');
+        const stepItems = document.querySelectorAll('.step-item');
 
-        const nik = document.getElementById('nik_anak').value;
-        const nama = document.getElementById('nama_lengkap_anak').value;
-        const jenjang = document.getElementById('jenjang_kelas').value;
-        const wa = document.getElementById('no_whatsapp').value;
+        const btnNext = document.getElementById('btnNext');
+        const btnPrevious = document.getElementById('btnPrevious');
+        const btnSubmit = document.getElementById('btnSubmit');
+        const btnCancel = document.getElementById('btnCancel');
 
-        // Populate modal data
-        document.getElementById('resNikAnak').textContent = nik;
-        document.getElementById('resNamaAnak').textContent = nama;
-        document.getElementById('resJenjang').textContent = jenjang;
-        document.getElementById('resWhatsapp').textContent = wa;
+        let currentStep = 1;
+        const totalSteps = 4;
 
-        // Generate nomor pendaftaran dummy
-        const randomNum = Math.floor(100 + Math.random() * 900);
-        document.getElementById('resNoPendaftaran').textContent = 'PPDB-2026-' + randomNum;
+        function showStep(step) {
+            currentStep = step;
 
-        // Show modal
-        const modalEl = document.getElementById('modalSuksesPPDB');
-        const modal = new bootstrap.Modal(modalEl);
-        modal.show();
-    }
+            contents.forEach(content => {
+                content.classList.toggle(
+                    'active',
+                    Number(content.dataset.content) === step
+                );
+            });
+
+            stepItems.forEach(item => {
+                const itemStep = Number(item.dataset.step);
+
+                item.classList.toggle('active', itemStep === step);
+                item.classList.toggle('completed', itemStep < step);
+
+                const circle = item.querySelector('.step-circle');
+
+                if (itemStep < step) {
+                    circle.innerHTML = '<i class="bi bi-check-lg"></i>';
+                } else {
+                    circle.textContent = itemStep;
+                }
+            });
+
+            btnPrevious.style.display = step === 1 ? 'none' : 'inline-block';
+            btnCancel.style.display = step === 1 ? 'inline-block' : 'none';
+            btnNext.style.display = step === totalSteps ? 'none' : 'inline-block';
+            btnSubmit.style.display = step === totalSteps ? 'inline-block' : 'none';
+
+            window.scrollTo({
+                top: document.querySelector('.ppdb-card').offsetTop - 20,
+                behavior: 'smooth'
+            });
+
+            if (step === 4) {
+                updateReview();
+            }
+        }
+
+        function validateCurrentStep() {
+            const currentContent = document.querySelector(
+                `.step-content[data-content="${currentStep}"]`
+            );
+
+            const fields = currentContent.querySelectorAll(
+                'input, select, textarea'
+            );
+
+            for (const field of fields) {
+                if (!field.checkValidity()) {
+                    field.reportValidity();
+                    field.focus();
+                    return false;
+                }
+
+                if (field.type === 'file' && field.files.length > 0) {
+                    const file = field.files[0];
+                    const maxSize = 2 * 1024 * 1024;
+
+                    if (file.size > maxSize) {
+                        alert('Ukuran file maksimal 2 MB.');
+                        field.value = '';
+                        field.focus();
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        function getValue(name) {
+            const field = form.elements[name];
+            if (!field) return '-';
+            if (field instanceof RadioNodeList) {
+                return field.value || '-';
+            }
+            return field.value || '-';
+        }
+
+        function updateReview() {
+            document.getElementById('review_nik').textContent =
+                getValue('nik_anak');
+
+            document.getElementById('review_nama').textContent =
+                getValue('nama_lengkap_anak');
+
+            document.getElementById('review_kelas').textContent =
+                getValue('jenjang_kelas');
+
+            document.getElementById('review_jk').textContent =
+                getValue('jenis_kelamin');
+
+            document.getElementById('review_lahir').textContent =
+                getValue('tempat_lahir') + ', ' + getValue('tanggal_lahir');
+
+            document.getElementById('review_agama').textContent =
+                getValue('agama');
+
+            document.getElementById('review_baju').textContent =
+                getValue('ukuran_baju');
+
+            document.getElementById('review_ayah').textContent =
+                getValue('nama_ayah');
+
+            document.getElementById('review_ibu').textContent =
+                getValue('nama_ibu');
+
+            document.getElementById('review_wa').textContent =
+                getValue('no_whatsapp');
+
+            document.getElementById('review_email').textContent =
+                getValue('email_ortu');
+
+            document.getElementById('review_alamat').textContent =
+                getValue('alamat_domisili');
+        }
+
+        btnNext.addEventListener('click', function() {
+            if (!validateCurrentStep()) return;
+
+            if (currentStep < totalSteps) {
+                showStep(currentStep + 1);
+            }
+        });
+
+        btnPrevious.addEventListener('click', function() {
+            if (currentStep > 1) {
+                showStep(currentStep - 1);
+            }
+        });
+
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            if (!validateCurrentStep()) return;
+
+            document.getElementById('successNik').textContent =
+                getValue('nik_anak');
+
+            document.getElementById('successNama').textContent =
+                getValue('nama_lengkap_anak');
+
+            const modal = new bootstrap.Modal(
+                document.getElementById('modalSuksesPPDB')
+            );
+
+            modal.show();
+        });
+
+        showStep(1);
+    });
 </script>
-@endpush
+
+{{-- @endsection --}}

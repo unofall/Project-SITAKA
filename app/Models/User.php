@@ -4,6 +4,8 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -22,6 +24,37 @@ class User extends Authenticatable
         'email',
         'password',
     ];
+
+    public function guru(): HasOne
+    {
+        return $this->hasOne(Guru::class, 'user_id');
+    }
+
+    public function siswa(): HasOne
+    {
+        return $this->hasOne(Siswa::class, 'user_id');
+    }
+
+    public function ppdb(): HasMany
+    {
+        return $this->hasMany(Ppdb::class, 'user_id');
+    }
+
+    public function berita(): HasMany
+    {
+        return $this->hasMany(Berita::class, 'user_id');
+    }
+
+    public function galeri(): HasMany
+    {
+        return $this->hasMany(Galeri::class, 'user_id');
+    }
+
+    public function absensiDicatat(): HasMany
+    {
+        return $this->hasMany(AbsensiSiswa::class, 'dicatat_oleh');
+    }
+
 
     /**
      * The attributes that should be hidden for serialization.

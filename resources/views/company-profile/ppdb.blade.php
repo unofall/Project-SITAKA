@@ -13,7 +13,7 @@
     <div class="container position-relative z-1 py-4 py-lg-5 text-center">
         <nav aria-label="breadcrumb" class="d-inline-block mb-3">
             <ol class="breadcrumb bg-white px-3 py-2 rounded-pill shadow-sm small mb-0">
-                <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-decoration-none text-sitaka-primary"><i class="bi bi-house-door-fill me-1"></i>Beranda</a></li>
+                <li class="breadcrumb-item"><a href="" class="text-decoration-none text-sitaka-primary"><i class="bi bi-house-door-fill me-1"></i>Beranda</a></li>
                 <li class="breadcrumb-item active text-muted" aria-current="page">PPDB Online</li>
             </ol>
         </nav>
@@ -32,7 +32,7 @@
         </p>
 
         <div class="d-flex flex-wrap justify-content-center gap-3">
-            <a href="{{ route('ppdb.daftar') }}" class="btn btn-sitaka-primary btn-lg">
+            <a href="/register" class="btn btn-sitaka-primary btn-lg">
                 <i class="bi bi-pencil-square"></i> Isi Formulir Pendaftaran Sekarang
             </a>
             <a href="#jadwal" class="btn btn-sitaka-outline btn-lg">
