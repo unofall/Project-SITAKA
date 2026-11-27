@@ -91,7 +91,7 @@
                     <small class="text-white-50 d-block" style="font-size: 0.7rem;">Wali Kelas TK A-1</small>
                 </div>
             </div>
-            <a href="{{ route('home') }}" class="btn btn-sm btn-link text-white-50 p-1 hover-white" title="Keluar ke Beranda">
+            <a href="" class="btn btn-sm btn-link text-white-50 p-1 hover-white" title="Keluar ke Beranda">
                 <i class="bi bi-box-arrow-right fs-5"></i>
             </a>
         </div>

@@ -2,13 +2,12 @@
 
 @section('title', 'Data Siswa Aktif — SITAKA TK Ade Irma')
 
-@section('content')
-    @push('styles')
+@push('styles')
         <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
         <style>
             /* DATA SISWA TABLE */
             .sitaka-student-table {
-                min-width: 1750px;
+                min-width: 1450px;
                 white-space: nowrap;
             }
 
@@ -119,7 +118,7 @@
                 flex-direction: row !important;
                 align-items: center !important;
                 justify-content: flex-end !important;
-                flex-wrap: nowrap !important;
+                flex-wrap: wrap !important;
                 gap: 5px !important;
                 width: auto !important;
                 margin: 0 !important;
@@ -178,7 +177,7 @@
             /* RESPONSIVE */
             @media (max-width: 768px) {
                 .sitaka-student-table {
-                    min-width: 1750px;
+                    min-width: 1450px;
                 }
 
                 .student-avatar {
@@ -195,8 +194,9 @@
                 }
             }
         </style>
-    @endpush
+@endpush
 
+@section('content')
     {{-- HEADER & BREADCRUMB --}}
     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3 mb-4">
         <div>
@@ -209,9 +209,9 @@
                 </ol>
             </nav>
             <h1 class="font-heading fs-3 fw-black text-sitaka-dark mb-1">Data Siswa Aktif</h1>
-            <small class="text-muted">Total 150 peserta didik terdaftar pada Tahun Pelajaran 2026/2027.</small>
+            <small class="text-muted">Contoh data peserta didik — Tahun Pelajaran 2026/2027.</small>
         </div>
-        <a href="{{ route('ppdb.daftar') }}" target="_blank" class="btn btn-sitaka-primary">
+        <a href="{{ route('ppdb.daftar') }}" target="_blank" rel="noopener noreferrer" class="btn btn-sitaka-primary">
             <i class="bi bi-person-plus-fill me-1"></i> Registrasi Siswa Baru
         </a>
     </div>
@@ -224,12 +224,12 @@
                     <span class="input-group-text bg-light border-0">
                         <i class="bi bi-search text-muted"></i>
                     </span>
-                    <input type="text" id="studentSearch" class="form-control bg-light border-0 shadow-none small"
-                        placeholder="Cari nama, NIK, atau orang tua...">
+                    <input type="text" id="studentSearch" aria-label="Cari siswa" class="form-control bg-light border-0 shadow-none small"
+                        placeholder="Cari nama, NIK, atau alamat...">
                 </div>
             </div>
             <div class="col-12 col-sm-6 col-lg-3">
-                <select id="filterRombel" class="form-select bg-light border-0 shadow-none small">
+                <select id="filterRombel" aria-label="Filter kelas" class="form-select bg-light border-0 shadow-none small">
                     <option value="">Semua Rombel Kelas</option>
                     <option value="TK A-1">Kelas TK A-1</option>
                     <option value="TK A-2">Kelas TK A-2</option>
@@ -238,14 +238,14 @@
                 </select>
             </div>
             <div class="col-12 col-sm-6 col-lg-2">
-                <select id="filterGender" class="form-select bg-light border-0 shadow-none small">
+                <select id="filterGender" aria-label="Filter jenis kelamin" class="form-select bg-light border-0 shadow-none small">
                     <option value="">Semua Jenis Kelamin</option>
                     <option value="Laki-laki">Laki-laki</option>
                     <option value="Perempuan">Perempuan</option>
                 </select>
             </div>
             <div class="col-12 col-lg-2">
-                <button type="button" class="btn btn-outline-success w-100 rounded-xl py-2 small">
+                <button type="button" class="btn btn-outline-success w-100 rounded-xl py-2 small" disabled>
                     <i class="bi bi-file-earmark-excel me-1"></i> Unduh Data
                 </button>
             </div>
@@ -255,7 +255,7 @@
     {{-- DATA TABLE --}}
     <div class="card-sitaka bg-white border-0 shadow-sm rounded-3xl overflow-hidden mb-4">
         {{-- TABLE CONTENT --}}
-        <div class="table-responsive">
+        <div class="px-0">
             <table id="studentTable"
                 class="table table-hover align-middle mb-0 text-sitaka-dark small sitaka-student-table">
                 <thead class="bg-sitaka-mint text-sitaka-dark">
@@ -312,13 +312,13 @@
                         </td>
                         <td>
                             <div class="student-actions">
-                                <button type="button" class="btn btn-light text-info" title="Detail Siswa">
+                                <button type="button" class="btn btn-light text-info" title="Detail Siswa" aria-label="Detail siswa" disabled>
                                     <i class="bi bi-eye"></i>
                                 </button>
-                                <button type="button" class="btn btn-light text-primary" title="Edit Siswa">
+                                <button type="button" class="btn btn-light text-primary" title="Edit Siswa" aria-label="Edit siswa" disabled>
                                     <i class="bi bi-pencil-square"></i>
                                 </button>
-                                <button type="button" class="btn btn-light text-danger" title="Nonaktifkan Siswa">
+                                <button type="button" class="btn btn-light text-danger" title="Nonaktifkan Siswa" aria-label="Nonaktifkan siswa" disabled>
                                     <i class="bi bi-person-x"></i>
                                 </button>
                             </div>
@@ -361,13 +361,13 @@
                         </td>
                         <td>
                             <div class="student-actions">
-                                <button type="button" class="btn btn-light text-info" title="Detail Siswa">
+                                <button type="button" class="btn btn-light text-info" title="Detail Siswa" aria-label="Detail siswa" disabled>
                                     <i class="bi bi-eye"></i>
                                 </button>
-                                <button type="button" class="btn btn-light text-primary" title="Edit Siswa">
+                                <button type="button" class="btn btn-light text-primary" title="Edit Siswa" aria-label="Edit siswa" disabled>
                                     <i class="bi bi-pencil-square"></i>
                                 </button>
-                                <button type="button" class="btn btn-light text-danger" title="Nonaktifkan Siswa">
+                                <button type="button" class="btn btn-light text-danger" title="Nonaktifkan Siswa" aria-label="Nonaktifkan siswa" disabled>
                                     <i class="bi bi-person-x"></i>
                                 </button>
                             </div>
@@ -378,7 +378,9 @@
         </div>
     </div>
 
-    @push('scripts')
+@endsection
+
+@push('scripts')
         <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
         <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
         <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
@@ -434,7 +436,7 @@
                 });
 
                 // PENCARIAN DATA
-                $('#studentSearch').on('keyup', function() {
+                $('#studentSearch').on('input', function() {
                     table.search(this.value).draw();
                 });
 
@@ -447,10 +449,9 @@
 
                 // FILTER JENIS KELAMIN
                 $('#filterGender').on('change', function() {
-                    table.column(7).search(this.value).draw();
+                    const value = this.value;
+                    table.column(7).search(value ? '^' + $.fn.dataTable.util.escapeRegex(value) + '$' : '', true, false).draw();
                 });
             });
         </script>
-    @endpush
-
-@endsection
+@endpush

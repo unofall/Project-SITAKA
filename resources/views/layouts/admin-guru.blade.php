@@ -134,7 +134,7 @@
             </div>
 
             <div class="d-flex align-items-center gap-3">
-                <a href="{{ route('home') }}" target="_blank" class="btn btn-sm btn-sitaka-outline d-none d-sm-inline-flex align-items-center gap-1.5 py-1.5 px-3">
+                <a href="" target="_blank" class="btn btn-sm btn-sitaka-outline d-none d-sm-inline-flex align-items-center gap-1.5 py-1.5 px-3">
                     <i class="bi bi-globe"></i> Website
                 </a>
 
@@ -153,7 +153,7 @@
                         <li><a class="dropdown-item rounded-xl small py-2" href="#"><i class="bi bi-person-fill me-2 text-sitaka-primary"></i> Profil Saya</a></li>
                         <li><a class="dropdown-item rounded-xl small py-2" href="#"><i class="bi bi-clock-history me-2 text-sitaka-primary"></i> Riwayat Absen</a></li>
                         <li><hr class="dropdown-divider my-1"></li>
-                        <li><a class="dropdown-item rounded-xl small py-2 text-danger" href="{{ route('home') }}"><i class="bi bi-box-arrow-right me-2"></i> Keluar</a></li>
+                        <li><a class="dropdown-item rounded-xl small py-2 text-danger" href=""><i class="bi bi-box-arrow-right me-2"></i> Keluar</a></li>
                     </ul>
                 </div>
             </div>

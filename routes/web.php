@@ -5,6 +5,7 @@ use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\SuperAdmin\GuruController;
 use App\Http\Controllers\SuperAdmin\HomeController as SuperAdminHomeController;
+use App\Http\Controllers\SuperAdmin\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -96,6 +97,11 @@ Route::get('/reset-password/{token}', function ($token) {
 Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('super-admin.')->group(function () {
         Route::get('/dashboard',[SuperAdminHomeController::class, 'dashboard'])->name('dashboard');
 
+        Route::get('/data-user',[UserController::class, 'index'])->name('data-user');
+        Route::patch('/ubah-status-user/{id}', [UserController::class, 'ubahStatus'])->name('ubah-status');
+        Route::delete('/delete-user/{id}',[UserController::class, 'delete']);
+
+
         Route::get('/data-guru',[GuruController::class, 'index']);
         Route::get('/create-guru',[GuruController::class, 'create']);
         Route::post('/add-guru',[GuruController::class, 'add']);
@@ -145,20 +151,17 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('su
         });
     });
 
-// Admin / Guru
-Route::prefix('admin-guru')
-    ->name('admin-guru.')
-    ->group(function () {
-        Route::get('/dashboard', function () {
+
+Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(function () {
+    Route::get('/dashboard', function () {
             return view('admin-guru.dashboard');
         })->name('dashboard');
-    });
+});
 
-// Orang Tua (Akses dengan NIK Anak)
-Route::prefix('orang-tua')
-    ->name('orang-tua.')
-    ->group(function () {
-        Route::get('/dashboard', function () {
-            return view('orang-tua.dashboard');
-        })->name('dashboard');
-    });
+// Route::prefix('orang-tua')
+//     ->name('orang-tua.')
+//     ->group(function () {
+//         Route::get('/dashboard', function () {
+//             return view('orang-tua.dashboard');
+//         })->name('dashboard');
+//     });

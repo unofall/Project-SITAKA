@@ -43,6 +43,12 @@
             style="font-size:.68rem;letter-spacing:.8px;">Manajemen Data</small>
         <ul class="nav nav-pills flex-column gap-1 mb-3">
             <li class="nav-item">
+                <a href="/super-admin/data-user"
+                    class="nav-link sidebar-link {{ request()->is('super-admin/data-user*') ? 'active' : '' }}">
+                    <i class="bi bi-person-fill me-3 fs-6"></i> Data User
+                </a>
+            </li>
+            <li class="nav-item">
                 <a href="/super-admin/data-guru"
                     class="nav-link sidebar-link {{ request()->is('super-admin/data-guru*') ? 'active' : '' }}">
                     <i class="bi bi-person-badge-fill me-3 fs-6"></i> Data Guru
