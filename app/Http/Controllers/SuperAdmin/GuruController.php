@@ -11,9 +11,9 @@ class GuruController extends Controller
 {
     public function index()
     {
-        $gurus = Guru::all();
+        $guru = Guru::all();
 
-        return view('super-admin.guru.index', compact('gurus'));
+        return view('super-admin.guru.index', compact('guru'));
     }
 
     public function create()

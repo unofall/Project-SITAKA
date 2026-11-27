@@ -1,3 +1,5 @@
+<!DOCTYPE html>
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -275,6 +277,7 @@
         }
     </style>
 </head>
+<body>
 
 <div class="container-fluid px-3 px-md-4">
     {{-- HEADER --}}
@@ -293,9 +296,25 @@
     <section class="py-3 py-md-5 bg-sitaka-mint">
         <div class="ppdb-wrapper">
 
-            <form id="formPendaftaranPPDB" action="#" method="POST" enctype="multipart/form-data"
+            <form id="formPendaftaranPPDB" action="{{ route('ppdb.store') }}" method="POST" enctype="multipart/form-data" novalidate
                 class="ppdb-card">
                 @csrf
+
+                @if ($errors->any() || session('error'))
+                    <div class="alert alert-danger rounded-3 small" role="alert">
+                        @if (session('error'))
+                            <div>{{ session('error') }}</div>
+                        @endif
+                        @if ($errors->any())
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
+                        <div class="mt-2">Silakan periksa data dan unggah kembali berkas persyaratan.</div>
+                    </div>
+                @endif
                 {{-- STEPPER --}}
                 <div class="stepper">
                     <div class="step-item active" data-step="1">
@@ -310,7 +329,7 @@
 
                     <div class="step-item" data-step="3">
                         <div class="step-circle">3</div>
-                        <div class="step-label">Berkas</div>
+                        <div class="step-label">Berkas & Pembayaran</div>
                     </div>
 
                     <div class="step-item" data-step="4">
@@ -344,43 +363,44 @@
                             <label for="nik_anak" class="form-label">
                                 NIK Calon Siswa (16 Digit) <span class="text-danger">*</span>
                             </label>
-                            <input type="text" id="nik_anak" name="nik_anak" class="form-control" minlength="16"
-                                maxlength="16"pattern="[0-9]{16}" inputmode="numeric"
+                            <input type="text" id="nik_anak" name="nik_anak" value="{{ old('nik_anak') }}" class="form-control" minlength="16"
+                                maxlength="16" pattern="[0-9]{16}" inputmode="numeric"
                                 placeholder="Masukkan 16 digit NIK" required>
+                            @error('nik_anak')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
-
-                        {{-- <div class="col-md-6">
-                            <label for="jenjang_kelas" class="form-label">
-                                Pilihan Kelompok Kelas <span class="text-danger">*</span>
-                            </label>
-                            <select id="jenjang_kelas" name="jenjang_kelas" class="form-select" required>
-                                <option value="" selected disabled>Pilih Jenjang Kelas</option>
-                                <option value="TK A">TK A (Usia 4–5 Tahun)</option>
-                                <option value="TK B">TK B (Usia 5–6 Tahun)</option>
-                            </select>
-                        </div> --}}
 
                         <div class="col-md-6">
                             <label for="nama_lengkap_anak" class="form-label">
                                 Nama Lengkap Calon Siswa <span class="text-danger">*</span>
                             </label>
-                            <input type="text" id="nama_lengkap_anak" name="nama_lengkap_anak" class="form-control"
+                            <input type="text" id="nama_lengkap_anak" name="nama_lengkap_anak" maxlength="150" value="{{ old('nama_lengkap_anak') }}" class="form-control"
                                 placeholder="Nama sesuai Akta Kelahiran" required>
+                            @error('nama_lengkap_anak')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="col-md-4">
                             <label for="tempat_lahir" class="form-label">
                                 Tempat Lahir <span class="text-danger">*</span>
                             </label>
-                            <input type="text" id="tempat_lahir" name="tempat_lahir" class="form-control"
+                            <input type="text" id="tempat_lahir" name="tempat_lahir" maxlength="100" value="{{ old('tempat_lahir') }}" class="form-control"
                                 placeholder="Kota kelahiran" required>
+                            @error('tempat_lahir')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="col-md-4">
                             <label for="tanggal_lahir" class="form-label">
                                 Tanggal Lahir <span class="text-danger">*</span>
                             </label>
-                            <input type="date" id="tanggal_lahir" name="tanggal_lahir" class="form-control" required>
+                            <input type="date" id="tanggal_lahir" name="tanggal_lahir" max="{{ now()->toDateString() }}" value="{{ old('tanggal_lahir') }}" class="form-control" required>
+                            @error('tanggal_lahir')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="col-md-4">
@@ -390,19 +410,22 @@
                             <div class="d-flex gap-3 pt-2">
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio" name="jenis_kelamin" id="jk_l"
-                                        value="Laki-laki" required>
+                                        value="Laki-laki" @checked(old('jenis_kelamin') === 'Laki-laki') required>
                                     <label class="form-check-label small" for="jk_l">
                                         Laki-laki
                                     </label>
                                 </div>
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio" name="jenis_kelamin"
-                                        id="jk_p" value="Perempuan">
+                                        id="jk_p" value="Perempuan" @checked(old('jenis_kelamin') === 'Perempuan')>
                                     <label class="form-check-label small" for="jk_p">
                                         Perempuan
                                     </label>
                                 </div>
                             </div>
+                            @error('jenis_kelamin')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="col-md-4">
@@ -410,14 +433,17 @@
                                 Agama <span class="text-danger">*</span>
                             </label>
                             <select id="agama" name="agama" class="form-select" required>
-                                <option value="" selected disabled>Pilih Agama</option>
-                                <option value="Islam">Islam</option>
-                                <option value="Kristen Protestan">Kristen Protestan</option>
-                                <option value="Katolik">Katolik</option>
-                                <option value="Hindu">Hindu</option>
-                                <option value="Buddha">Buddha</option>
-                                <option value="Konghucu">Konghucu</option>
+                                <option value="" @selected(!old('agama')) disabled>Pilih Agama</option>
+                                <option value="Islam" @selected(old('agama') === 'Islam')>Islam</option>
+                                <option value="Kristen Protestan" @selected(old('agama') === 'Kristen Protestan')>Kristen Protestan</option>
+                                <option value="Katolik" @selected(old('agama') === 'Katolik')>Katolik</option>
+                                <option value="Hindu" @selected(old('agama') === 'Hindu')>Hindu</option>
+                                <option value="Buddha" @selected(old('agama') === 'Buddha')>Buddha</option>
+                                <option value="Konghucu" @selected(old('agama') === 'Konghucu')>Konghucu</option>
                             </select>
+                            @error('agama')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         {{-- UKURAN BAJU --}}
@@ -426,29 +452,38 @@
                                 Ukuran Baju Seragam <span class="text-danger">*</span>
                             </label>
                             <select id="ukuran_baju" name="ukuran_baju" class="form-select" required>
-                                <option value="" selected disabled>Pilih Ukuran Baju</option>
-                                <option value="S">S</option>
-                                <option value="M">M</option>
-                                <option value="L">L</option>
-                                <option value="XL">XL</option>
-                                <option value="Jumbo">Jumbo</option>
+                                <option value="" @selected(!old('ukuran_baju')) disabled>Pilih Ukuran Baju</option>
+                                <option value="S" @selected(old('ukuran_baju') === 'S')>S</option>
+                                <option value="M" @selected(old('ukuran_baju') === 'M')>M</option>
+                                <option value="L" @selected(old('ukuran_baju') === 'L')>L</option>
+                                <option value="XL" @selected(old('ukuran_baju') === 'XL')>XL</option>
+                                <option value="Jumbo" @selected(old('ukuran_baju') === 'Jumbo')>Jumbo</option>
                             </select>
+                            @error('ukuran_baju')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="col-md-6">
                             <label for="anak_ke" class="form-label">
                                 Anak Ke- <span class="text-danger">*</span>
                             </label>
-                            <input type="number" id="anak_ke" name="anak_ke" min="1" max="15"
+                            <input type="number" id="anak_ke" name="anak_ke" value="{{ old('anak_ke') }}" min="1" max="15"
                                 class="form-control" placeholder="Contoh: 1" required>
+                            @error('anak_ke')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="col-md-6">
                             <label for="jumlah_saudara" class="form-label">
                                 Jumlah Saudara Kandung
                             </label>
-                            <input type="number" id="jumlah_saudara" name="jumlah_saudara" min="0"
+                            <input type="number" id="jumlah_saudara" name="jumlah_saudara" value="{{ old('jumlah_saudara') }}" min="0"
                                 max="15" class="form-control" placeholder="Contoh: 2">
+                            @error('jumlah_saudara')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
 
                     </div>
@@ -479,32 +514,44 @@
                             <label for="nama_ayah" class="form-label">
                                 Nama Lengkap Ayah Kandung <span class="text-danger">*</span>
                             </label>
-                            <input type="text" id="nama_ayah" name="nama_ayah" class="form-control"
+                            <input type="text" id="nama_ayah" name="nama_ayah" maxlength="150" value="{{ old('nama_ayah') }}" class="form-control"
                                 placeholder="Nama ayah sesuai KTP" required>
+                            @error('nama_ayah')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="col-md-6">
                             <label for="pekerjaan_ayah" class="form-label">
                                 Pekerjaan Ayah <span class="text-danger">*</span>
                             </label>
-                            <input type="text" id="pekerjaan_ayah" name="pekerjaan_ayah" class="form-control"
+                            <input type="text" id="pekerjaan_ayah" name="pekerjaan_ayah" maxlength="100" value="{{ old('pekerjaan_ayah') }}" class="form-control"
                                 placeholder="Contoh: Karyawan Swasta" required>
+                            @error('pekerjaan_ayah')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="col-md-6">
                             <label for="nama_ibu" class="form-label">
                                 Nama Lengkap Ibu Kandung <span class="text-danger">*</span>
                             </label>
-                            <input type="text" id="nama_ibu" name="nama_ibu" class="form-control"
+                            <input type="text" id="nama_ibu" name="nama_ibu" maxlength="150" value="{{ old('nama_ibu') }}" class="form-control"
                                 placeholder="Nama ibu sesuai KTP" required>
+                            @error('nama_ibu')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="col-md-6">
                             <label for="pekerjaan_ibu" class="form-label">
                                 Pekerjaan Ibu <span class="text-danger">*</span>
                             </label>
-                            <input type="text" id="pekerjaan_ibu" name="pekerjaan_ibu" class="form-control"
+                            <input type="text" id="pekerjaan_ibu" name="pekerjaan_ibu" maxlength="100" value="{{ old('pekerjaan_ibu') }}" class="form-control"
                                 placeholder="Contoh: Ibu Rumah Tangga" required>
+                            @error('pekerjaan_ibu')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="col-md-6">
@@ -515,11 +562,14 @@
                                 <span class="input-group-text bg-light text-success">
                                     <i class="bi bi-whatsapp"></i>
                                 </span>
-                                <input type="tel" id="no_whatsapp" name="no_whatsapp" class="form-control"
+                                <input type="tel" id="no_whatsapp" name="no_whatsapp" maxlength="20" pattern="\+?[0-9]{8,19}" value="{{ old('no_whatsapp') }}" class="form-control"
                                     placeholder="Contoh: 081234567890" required>
                             </div>
+                            @error('no_whatsapp')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                             <small class="text-muted">
-                                Digunakan untuk notifikasi pendaftaran.
+                                Digunakan sebagai kontak pendaftaran.
                             </small>
                         </div>
 
@@ -527,16 +577,22 @@
                             <label for="email_ortu" class="form-label">
                                 Alamat Email Orang Tua (Opsional)
                             </label>
-                            <input type="email" id="email_ortu" name="email_ortu" class="form-control"
+                            <input type="email" id="email_ortu" name="email_ortu" maxlength="150" value="{{ old('email_ortu') }}" class="form-control"
                                 placeholder="orangtua@gmail.com">
+                            @error('email_ortu')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="col-12">
                             <label for="alamat_domisili" class="form-label">
                                 Alamat Lengkap Domisili <span class="text-danger">*</span>
                             </label>
-                            <textarea id="alamat_domisili" name="alamat_domisili" rows="3" class="form-control"
-                                placeholder="Nama jalan, RT/RW, kelurahan, kecamatan, kota/kabupaten" required></textarea>
+                            <textarea id="alamat_domisili" name="alamat_domisili" maxlength="2000" rows="3" class="form-control"
+                                placeholder="Nama jalan, RT/RW, kelurahan, kecamatan, kota/kabupaten" required>{{ old('alamat_domisili') }}</textarea>
+                            @error('alamat_domisili')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
 
                     </div>
@@ -553,7 +609,7 @@
                         </div>
                         <div>
                             <h3 class="font-heading fw-bold text-sitaka-dark mb-1 fs-5">
-                                Unggah Berkas Persyaratan
+                                Berkas Persyaratan & Pembayaran
                             </h3>
                             <small class="text-muted">
                                 Unggah dokumen dengan gambar yang jelas dan mudah dibaca.
@@ -563,7 +619,7 @@
 
                     <div class="alert alert-info border-0 rounded-3 small">
                         <i class="bi bi-info-circle-fill me-1"></i>
-                        Format berkas JPG, JPEG, PNG, atau PDF. Maksimal ukuran 2 MB per berkas.
+                        Akta, KK, dan bukti pembayaran: JPG, JPEG, PNG, atau PDF. Pas foto: JPG, JPEG, atau PNG. Maksimal 2 MB per berkas.
                     </div>
 
                     <div class="row g-3">
@@ -581,6 +637,9 @@
                                 </p>
                                 <input type="file" id="berkas_akta" name="berkas_akta"
                                     class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.pdf" required>
+                                @error('berkas_akta')
+                                    <div class="text-danger small mt-1">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
 
@@ -597,6 +656,9 @@
                                 </p>
                                 <input type="file" id="berkas_kk" name="berkas_kk"
                                     class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.pdf" required>
+                                @error('berkas_kk')
+                                    <div class="text-danger small mt-1">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
 
@@ -613,9 +675,39 @@
                                 </p>
                                 <input type="file" id="berkas_foto" name="berkas_foto"
                                     class="form-control form-control-sm" accept=".jpg,.jpeg,.png" required>
+                                @error('berkas_foto')
+                                    <div class="text-danger small mt-1">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
 
+                    </div>
+
+                    {{-- INFORMASI PEMBAYARAN --}}
+                    <div class="mt-4 p-3 p-md-4 bg-sitaka-mint rounded-3 border">
+                        <h5 class="font-heading fw-bold text-sitaka-dark mb-2">
+                            <i class="bi bi-bank me-2"></i>Pembayaran Pendaftaran
+                        </h5>
+                        @if (config('ppdb.pembayaran.demo', true))
+                            <div class="alert alert-warning small mb-3">
+                                Rekening sementara untuk pengujian. Jangan melakukan transfer sebelum sekolah mengonfirmasi rekening dan nominal resmi.
+                            </div>
+                        @endif
+                        <div class="review-item"><span>Nama Bank</span><strong>{{ config('ppdb.pembayaran.bank') }}</strong></div>
+                        <div class="review-item"><span>Nomor Rekening</span><strong>{{ config('ppdb.pembayaran.rekening') }}</strong></div>
+                        <div class="review-item"><span>Atas Nama</span><strong>{{ config('ppdb.pembayaran.atas_nama') }}</strong></div>
+                        <div class="review-item"><span>Biaya Pendaftaran</span><strong>{{ config('ppdb.pembayaran.nominal') === null ? 'Belum ditentukan' : 'Rp ' . number_format((int) config('ppdb.pembayaran.nominal'), 0, ',', '.') }}</strong></div>
+                        <p class="small text-muted mt-3 mb-0">Simpan bukti transfer dan unggah di bawah. Pembayaran diverifikasi secara manual oleh sekolah.</p>
+                    </div>
+                    <div class="upload-card mt-3">
+                        <div class="upload-icon"><i class="bi bi-receipt"></i></div>
+                        <label for="bukti_pembayaran" class="form-label">Bukti Pembayaran <span class="text-danger">*</span></label>
+                        <p class="text-muted small">Unggah bukti transfer (JPG, JPEG, PNG, atau PDF; maksimal 2 MB).</p>
+                        <input type="file" id="bukti_pembayaran" name="bukti_pembayaran"
+                            class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.pdf" required>
+                        @error('bukti_pembayaran')
+                            <div class="text-danger small mt-1">{{ $message }}</div>
+                        @enderror
                     </div>
                 </div>
 
@@ -670,6 +762,14 @@
                             <span>Ukuran Baju</span>
                             <strong id="review_baju">-</strong>
                         </div>
+                        <div class="review-item">
+                            <span>Anak Ke-</span>
+                            <strong id="review_anak_ke">-</strong>
+                        </div>
+                        <div class="review-item">
+                            <span>Jumlah Saudara Kandung</span>
+                            <strong id="review_jumlah_saudara">-</strong>
+                        </div>
                     </div>
 
                     <div class="mb-4">
@@ -681,8 +781,16 @@
                             <strong id="review_ayah">-</strong>
                         </div>
                         <div class="review-item">
+                            <span>Pekerjaan Ayah</span>
+                            <strong id="review_pekerjaan_ayah">-</strong>
+                        </div>
+                        <div class="review-item">
                             <span>Nama Ibu</span>
                             <strong id="review_ibu">-</strong>
+                        </div>
+                        <div class="review-item">
+                            <span>Pekerjaan Ibu</span>
+                            <strong id="review_pekerjaan_ibu">-</strong>
                         </div>
                         <div class="review-item">
                             <span>WhatsApp</span>
@@ -698,14 +806,39 @@
                         </div>
                     </div>
 
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-sitaka-primary mb-2">
+                            <i class="bi bi-file-earmark-check me-1"></i> Berkas Persyaratan
+                        </h6>
+                        <div class="review-item">
+                            <span>Akta Kelahiran</span>
+                            <strong id="review_akta">-</strong>
+                        </div>
+                        <div class="review-item">
+                            <span>Kartu Keluarga</span>
+                            <strong id="review_kk">-</strong>
+                        </div>
+                        <div class="review-item">
+                            <span>Pas Foto Anak</span>
+                            <strong id="review_foto">-</strong>
+                        </div>
+                        <div class="review-item">
+                            <span>Bukti Pembayaran</span>
+                            <strong id="review_pembayaran">-</strong>
+                        </div>
+                    </div>
+
                     <div class="p-3 bg-sitaka-mint rounded-3 mb-4">
                         <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="pernyataan_ortu" required>
+                            <input class="form-check-input" type="checkbox" id="pernyataan_ortu" name="pernyataan_ortu" value="1" @checked(old('pernyataan_ortu')) required>
                             <label class="form-check-label small text-sitaka-dark" for="pernyataan_ortu">
                                 Saya menyatakan bahwa seluruh data yang diisi
                                 adalah benar dan sesuai dokumen resmi. Saya
                                 bersedia mengikuti ketentuan PPDB TK Ade Irma.
                             </label>
+                            @error('pernyataan_ortu')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
                     </div>
 
@@ -735,42 +868,6 @@
             </form>
         </div>
     </section>
-</div>
-
-{{-- MODAL SUKSES --}}
-<div class="modal fade" id="modalSuksesPPDB" tabindex="-1" aria-labelledby="modalSuksesPPDBLabel"
-    aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 border-0 shadow">
-            <div class="modal-body text-center p-4 p-md-5">
-                <div class="rounded-circle bg-success bg-opacity-10 text-success
-                            d-flex align-items-center justify-content-center mx-auto mb-3"
-                    style="width:70px;height:70px;">
-                    <i class="bi bi-check-circle-fill fs-1"></i>
-                </div>
-
-                <h4 class="font-heading fw-bold text-sitaka-dark">
-                    Formulir Berhasil Dikirim!
-                </h4>
-                <p class="text-muted small">
-                    Terima kasih telah melakukan pendaftaran di TK Ade Irma.
-                    Silakan tunggu proses verifikasi berkas oleh admin.
-                </p>
-
-                <div class="bg-sitaka-mint rounded-3 p-3 mb-3 text-start">
-                    <small class="text-muted d-block">NIK Calon Siswa</small>
-                    <strong id="successNik">-</strong>
-                    <hr>
-                    <small class="text-muted d-block">Nama Calon Siswa</small>
-                    <strong id="successNama">-</strong>
-                </div>
-
-                <button type="button" class="btn-next w-100" data-bs-dismiss="modal">
-                    Selesai
-                </button>
-            </div>
-        </div>
-    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -877,7 +974,7 @@
                 getValue('nama_lengkap_anak');
 
             document.getElementById('review_kelas').textContent =
-                getValue('jenjang_kelas');
+                'Ditentukan oleh sekolah';
 
             document.getElementById('review_jk').textContent =
                 getValue('jenis_kelamin');
@@ -905,6 +1002,18 @@
 
             document.getElementById('review_alamat').textContent =
                 getValue('alamat_domisili');
+
+            ['anak_ke', 'jumlah_saudara', 'pekerjaan_ayah', 'pekerjaan_ibu'].forEach(name => {
+                document.getElementById('review_' + name).textContent = getValue(name);
+            });
+
+            const bukti = form.elements['bukti_pembayaran'].files[0];
+            document.getElementById('review_pembayaran').textContent = bukti ? bukti.name : '-';
+
+            ['akta', 'kk', 'foto'].forEach(type => {
+                const file = form.elements['berkas_' + type].files[0];
+                document.getElementById('review_' + type).textContent = file ? file.name : '-';
+            });
         }
 
         btnNext.addEventListener('click', function() {
@@ -922,25 +1031,43 @@
         });
 
         form.addEventListener('submit', function(event) {
-            event.preventDefault();
+            if (currentStep !== totalSteps) {
+                event.preventDefault();
+                if (validateCurrentStep()) showStep(currentStep + 1);
+                return;
+            }
+            // Validasi semua tahap sebelum mengirim form ke Laravel.
+            for (let step = 1; step <= totalSteps; step++) {
+                const content = document.querySelector(`.step-content[data-content="${step}"]`);
+                const fields = content.querySelectorAll('input, select, textarea');
+                const invalid = Array.from(fields).some(field => !field.checkValidity() ||
+                    (field.type === 'file' && field.files.length && field.files[0].size > 2 * 1024 * 1024));
 
-            if (!validateCurrentStep()) return;
+                if (invalid) {
+                    event.preventDefault();
+                    showStep(step);
+                    validateCurrentStep();
+                    return;
+                }
+            }
 
-            document.getElementById('successNik').textContent =
-                getValue('nik_anak');
-
-            document.getElementById('successNama').textContent =
-                getValue('nama_lengkap_anak');
-
-            const modal = new bootstrap.Modal(
-                document.getElementById('modalSuksesPPDB')
-            );
-
-            modal.show();
+            // Tidak ada preventDefault jika valid: browser mengirim POST asli.
+            if (btnSubmit.disabled) {
+                event.preventDefault();
+                return;
+            }
+            btnSubmit.disabled = true;
+            btnSubmit.textContent = 'Mengirim formulir...';
         });
 
-        showStep(1);
+        const errorFields = {{ \Illuminate\Support\Js::from($errors->keys()) }};
+        const firstErrorStep = Array.from(contents).find(content =>
+            Array.from(content.querySelectorAll('[name]')).some(field => errorFields.includes(field.name))
+        );
+        showStep(firstErrorStep ? Number(firstErrorStep.dataset.content) : 1);
+
     });
 </script>
 
-{{-- @endsection --}}
+</body>
+</html>

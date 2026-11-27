@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PpdbController;
 use App\Http\Controllers\SuperAdmin\GuruController;
 use App\Http\Controllers\SuperAdmin\HomeController as SuperAdminHomeController;
 use App\Http\Controllers\SuperAdmin\UserController;
@@ -83,6 +84,14 @@ Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::get('/register', function () {
     return view('auth.register');
 })->name('register');
+Route::post('/ppdb/daftar', [PpdbController::class, 'store'])->middleware('throttle:10,1')->name('ppdb.store');
+Route::get('/ppdb/hasil', [PpdbController::class, 'hasil'])
+    ->name('ppdb.hasil');
+
+// Download PDF pendaftaran
+Route::get('/ppdb/hasil/pdf', [PpdbController::class, 'downloadPdf'])
+    ->middleware('throttle:10,1')
+    ->name('ppdb.pdf');
 
 // Lupa Password
 Route::get('/forgot-password', function () {
