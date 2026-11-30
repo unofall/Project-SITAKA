@@ -52,7 +52,7 @@ class PpdbController extends Controller
         ]);
 
         $nomor = 'PPDB-' . now()->format('Ymd') . '-' . Str::ulid();
-        $folder = 'berkas_ppdb' . $nomor;
+        $folder = 'berkas_ppdb/' . $nomor;
 
         try {
             $ppdbId = DB::transaction(function () use ($request, $data, $nomor, $folder) {

@@ -46,7 +46,7 @@
 <div class="w-100" style="max-width: 440px;">
     {{-- Brand Logo --}}
     <div class="text-center mb-4">
-        <a href="{{ route('home') }}" class="d-inline-flex align-items-center gap-2 text-decoration-none">
+        <a href="" class="d-inline-flex align-items-center gap-2 text-decoration-none">
             <div class="rounded-xl d-flex align-items-center justify-content-center shadow-sm"
                  style="width: 46px; height: 46px; background: #2E7D5B; color: #fff;">
                 <span class="font-heading fw-black fs-4">S</span>

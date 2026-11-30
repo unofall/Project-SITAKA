@@ -58,5 +58,6 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'guest.only' => \App\Http\Middleware\GuestOnly::class,
         'role' => \App\Http\Middleware\CheckRole::class,
+        'active' => \App\Http\Middleware\CheckActiveAccount::class,
     ];
 }

@@ -5,67 +5,62 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 class LoginController extends Controller
 {
-    function login()
+    public function login()
     {
         return view('auth.login');
     }
 
-    function auth(Request $request)
+    public function auth(Request $request)
     {
-        $credentials = $request->validate(
-            [
-                'email' => ['required', 'email'],
-                'password' => ['required'],
-            ],
-            [
-                'email.required' => 'Email wajib diisi.',
-                'email.email' => 'Format email tidak valid.',
-                'password.required' => 'Password wajib diisi.',
-            ],
-        );
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'password.required' => 'Password wajib diisi.',
+        ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
+        // Hanya akun aktif yang boleh diautentikasi.
+        $credentials['status'] = 1;
 
-            $user = Auth::user();
-
-            if ($user->role === 'super_admin') {
-                return redirect()->route('super-admin.dashboard');
-            }
-
-            if ($user->role === 'guru') {
-                return redirect()->route('guru.dashboard');
-            }
-
-            if ($user->role === 'orang_tua') {
-                return redirect()->route('orang-tua.dashboard');
-            }
-
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            return back()
-                ->withErrors([
-                    'email' => 'Role akun tidak memiliki akses ke sistem.',
-                ])
-                ->onlyInput('email');
+        if (!Auth::attempt($credentials, $request->boolean('remember'))) {
+            return back()->withErrors([
+                'email' => 'Email atau password salah, atau akun Anda nonaktif.',
+            ])->onlyInput('email');
         }
 
-        return back()
-            ->withErrors([
-                'email' => 'Email atau password yang dimasukkan salah.',
-            ])
-            ->onlyInput('email');
+        $request->session()->regenerate();
+        $user = Auth::user();
+
+        // Role tetap siswa; nama route lama orang-tua.dashboard boleh dipakai.
+        $dashboard = match ($user->role) {
+            'super_admin' => 'super-admin.dashboard',
+            'guru' => 'guru.dashboard',
+            'siswa' => Route::has('siswa.dashboard') ? 'siswa.dashboard' : 'orang-tua.dashboard',
+            default => null,
+        };
+
+        if ($dashboard && Route::has($dashboard)) {
+            return redirect()->route($dashboard);
+        }
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return back()->withErrors([
+            'email' => 'Role akun tidak memiliki akses atau dashboard belum tersedia.',
+        ])->onlyInput('email');
     }
 
     public function logout(Request $request)
     {
         Auth::logout();
-
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

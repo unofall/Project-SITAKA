@@ -15,12 +15,21 @@ class Guru extends Model
 
     protected $guarded = [];
 
+    protected $casts = [
+        'tanggal_lahir' => 'date',
+    ];
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
     public function kelasWali(): HasMany
+    {
+        return $this->hasMany(Kelas::class, 'wali_guru_id');
+    }
+
+    public function kelas()
     {
         return $this->hasMany(Kelas::class, 'wali_guru_id');
     }

@@ -1,7 +1,7 @@
 <aside id="sidebarGuru" class="sitaka-sidebar d-flex flex-column flex-shrink-0 text-white shadow-lg">
     {{-- Sidebar Header --}}
     <div class="sidebar-header p-3 px-4 d-flex align-items-center justify-content-between border-bottom border-success border-opacity-20">
-        <a href="{{ route('admin-guru.dashboard') }}" class="d-flex align-items-center gap-2.5 text-white text-decoration-none">
+        <a href="" class="d-flex align-items-center gap-2.5 text-white text-decoration-none">
             <div class="rounded-xl d-flex align-items-center justify-content-center shadow-sm"
                  style="width: 42px; height: 42px; background: #2E7D5B; color: #fff;">
                 <span class="font-heading fw-black fs-4">S</span>
@@ -28,7 +28,7 @@
         </small>
         <ul class="nav nav-pills flex-column gap-1 mb-3">
             <li class="nav-item">
-                <a href="{{ route('admin-guru.dashboard') }}" class="nav-link sidebar-link {{ request()->routeIs('admin-guru.dashboard') ? 'active' : '' }}">
+                <a href="" class="nav-link sidebar-link {{ request()->routeIs('admin-guru.dashboard') ? 'active' : '' }}">
                     <i class="bi bi-grid-fill me-3 fs-6"></i> Dashboard
                 </a>
             </li>
@@ -91,7 +91,7 @@
                     <small class="text-white-50 d-block" style="font-size: 0.7rem;">Wali Kelas TK A-1</small>
                 </div>
             </div>
-            <a href="" class="btn btn-sm btn-link text-white-50 p-1 hover-white" title="Keluar ke Beranda">
+            <a href="/logout" class="btn btn-sm btn-link text-white-50 p-1 hover-white" title="Keluar ke Beranda">
                 <i class="bi bi-box-arrow-right fs-5"></i>
             </a>
         </div>

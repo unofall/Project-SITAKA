@@ -6,6 +6,8 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PpdbController;
 use App\Http\Controllers\SuperAdmin\GuruController;
 use App\Http\Controllers\SuperAdmin\HomeController as SuperAdminHomeController;
+use App\Http\Controllers\SuperAdmin\PpdbController as SuperAdminPpdbController;
+use App\Http\Controllers\SuperAdmin\SiswaController;
 use App\Http\Controllers\SuperAdmin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -63,11 +65,6 @@ Route::get('/daftar-ppdb', function () {
     return view('company-profile.daftar-ppdb');
 })->name('ppdb.daftar');
 
-Route::post('/daftar-ppdb', function () {
-    // TODO: Simpan ke tabel calon_siswa / pendaftaran_ppdb di controller
-    return redirect()->back()->with('success', 'Pendaftaran PPDB berhasil dikirim.');
-})->name('ppdb.store');
-
 Route::get('/kontak', function () {
     return view('company-profile.kontak');
 })->name('kontak');
@@ -80,13 +77,13 @@ Route::get('/login', [LoginController::class, 'login'])->name('login');
 Route::post('/auth', [LoginController::class, 'auth']);
 Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
 
-
 Route::get('/register', function () {
     return view('auth.register');
 })->name('register');
-Route::post('/ppdb/daftar', [PpdbController::class, 'store'])->middleware('throttle:10,1')->name('ppdb.store');
-Route::get('/ppdb/hasil', [PpdbController::class, 'hasil'])
-    ->name('ppdb.hasil');
+Route::post('/ppdb/daftar', [PpdbController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('ppdb.store');
+Route::get('/ppdb/hasil', [PpdbController::class, 'hasil'])->name('ppdb.hasil');
 
 // Download PDF pendaftaran
 Route::get('/ppdb/hasil/pdf', [PpdbController::class, 'downloadPdf'])
@@ -103,25 +100,38 @@ Route::get('/reset-password/{token}', function ($token) {
     return view('auth.reset-password', compact('token'));
 })->name('password.reset');
 
-Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('super-admin.')->group(function () {
-        Route::get('/dashboard',[SuperAdminHomeController::class, 'dashboard'])->name('dashboard');
+Route::middleware(['auth', 'active', 'role:super_admin'])
+    ->prefix('super-admin')
+    ->name('super-admin.')
+    ->group(function () {
+        Route::get('/dashboard', [SuperAdminHomeController::class, 'dashboard'])->name('dashboard');
 
-        Route::get('/data-user',[UserController::class, 'index'])->name('data-user');
+        Route::get('/data-user', [UserController::class, 'index'])->name('data-user');
         Route::patch('/ubah-status-user/{id}', [UserController::class, 'ubahStatus'])->name('ubah-status');
-        Route::delete('/delete-user/{id}',[UserController::class, 'delete']);
+        Route::delete('/delete-user/{id}', [UserController::class, 'delete']);
 
+        Route::get('/data-guru', [GuruController::class, 'index']);
+        Route::get('/create-guru', [GuruController::class, 'create']);
+        Route::post('/add-guru', [GuruController::class, 'add']);
+        Route::get('/edit-guru/{id}', [GuruController::class, 'edit']);
+        Route::put('/update-guru/{id}', [GuruController::class, 'update']);
+        Route::delete('/delete-guru/{id}', [GuruController::class, 'delete']);
 
-        Route::get('/data-guru',[GuruController::class, 'index']);
-        Route::get('/create-guru',[GuruController::class, 'create']);
-        Route::post('/add-guru',[GuruController::class, 'add']);
-        Route::get('/edit-guru/{id}',[GuruController::class, 'edit']);
-        Route::post('/update-guru/{id}',[GuruController::class, 'update']);
-        Route::get('/delete-guru/{id}',[GuruController::class, 'delete']);
+        Route::get('/data-siswa', [SiswaController::class, 'index']);
+        // Detail siswa
+        Route::get('/detail-siswa/{id}', [SiswaController::class, 'detail']);
 
+        // Edit siswa
+        Route::get('/edit-siswa/{id}', [SiswaController::class, 'edit']);
 
-        Route::get('/data-siswa', function () {
-            return view('super-admin.siswa.index');
-        });
+        // Update siswa
+        Route::put('/update-siswa/{id}', [SiswaController::class, 'update']);
+
+        // Ubah status siswa
+        Route::patch('/status-siswa/{id}', [SiswaController::class, 'ubahStatus']);
+
+        // Lihat foto siswa
+        Route::get('/data-siswa/{id}/foto', [SiswaController::class, 'foto']);
 
         Route::get('/data-orang-tua', function () {
             return view('super-admin.orang-tua.index');
@@ -135,9 +145,25 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('su
             return view('super-admin.tahun-ajaran.index');
         });
 
-        Route::get('/data-ppdb', function () {
-            return view('super-admin.ppdb.index');
-        });
+        Route::get('/data-ppdb', [SuperAdminPpdbController::class, 'index']);
+        Route::get('/data-ppdb/{id}', [SuperAdminPpdbController::class, 'detail']);
+
+        // Unduh dokumen
+        Route::get('/data-ppdb/{id}/dokumen/{dokumenId}', [SuperAdminPpdbController::class, 'dokumen']);
+        // Lihat dokumen
+        Route::get('/data-ppdb/{id}/dokumen/{dokumenId}/lihat', [SuperAdminPpdbController::class, 'lihatDokumen']);
+
+        // Verifikasi dokumen
+        Route::patch('/data-ppdb/{id}/dokumen/{dokumenId}', [SuperAdminPpdbController::class, 'verifikasiDokumen']);
+
+        // Simpan seluruh verifikasi dokumen PPDB
+        Route::patch('/data-ppdb/{id}/verifikasi', [SuperAdminPpdbController::class, 'verifikasiSemua']);
+
+        // Terima calon siswa
+        Route::patch('/data-ppdb/{id}/terima', [SuperAdminPpdbController::class, 'terima']);
+
+        // Tolak calon siswa
+        Route::patch('/data-ppdb/{id}/tolak', [SuperAdminPpdbController::class, 'tolak']);
 
         Route::get('/absensi-guru', function () {
             return view('super-admin.absensi.guru');
@@ -160,12 +186,14 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->name('su
         });
     });
 
-
-Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(function () {
-    Route::get('/dashboard', function () {
+Route::middleware(['auth', 'active', 'role:guru'])
+    ->prefix('guru')
+    ->name('guru.')
+    ->group(function () {
+        Route::get('/dashboard', function () {
             return view('admin-guru.dashboard');
         })->name('dashboard');
-});
+    });
 
 // Route::prefix('orang-tua')
 //     ->name('orang-tua.')
