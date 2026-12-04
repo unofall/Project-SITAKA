@@ -33,46 +33,68 @@ class PpdbController extends Controller
             'berkas_gabungan.max' => 'Ukuran PDF maksimal 10 MB.',
         ]);
         if (!empty($data['tahun_mulai_beasiswa']) && !empty($data['tahun_selesai_beasiswa']) && $data['tahun_selesai_beasiswa'] < $data['tahun_mulai_beasiswa']) {
-            throw ValidationException::withMessages(['tahun_selesai_beasiswa'=>'Tahun selesai tidak boleh sebelum tahun mulai.']);
+            throw ValidationException::withMessages(['tahun_selesai_beasiswa' => 'Tahun selesai tidak boleh sebelum tahun mulai.']);
         }
         if ($data['jenis_pendaftaran'] !== 'pindahan') {
             $data['sekolah_asal'] = null;
             $data['tanggal_masuk_sekolah_asal'] = null;
         }
-        if ($data['kewarganegaraan'] === 'WNI') $data['no_kitas'] = null;
+        if ($data['kewarganegaraan'] === 'WNI') {
+            $data['no_kitas'] = null;
+        }
         $nomor = 'PPDB-' . now()->format('Ymd') . '-' . Str::ulid();
         $folder = 'berkas_ppdb/' . $nomor;
         try {
             $ppdbId = DB::transaction(function () use ($request, $data, $nomor, $folder) {
                 $row = [
-                    'user_id'=>null, 'no_pendaftaran'=>$nomor,
-                    'nama_calon_siswa'=>$data['nama_lengkap_anak'],
-                    'pilihan_program'=>'Belum ditentukan', 'status_daftar'=>'pending',
-                    'tgl_daftar'=>now(), 'pernyataan_ortu'=>true, 'format_berkas'=>'gabungan',
+                    'user_id' => null,
+                    'no_pendaftaran' => $nomor,
+                    'nama_calon_siswa' => $data['nama_lengkap_anak'],
+                    'pilihan_program' => 'Belum ditentukan',
+                    'status_daftar' => 'pending',
+                    'tgl_daftar' => now(),
+                    'pernyataan_ortu' => true,
+                    'format_berkas' => 'gabungan',
                 ];
                 foreach (PpdbForm::fields() as $key => $field) {
-                    if ($key !== 'nama_lengkap_anak') $row[$key] = $data[$key] ?? null;
+                    if ($key !== 'nama_lengkap_anak') {
+                        $row[$key] = $data[$key] ?? null;
+                    }
                 }
                 $id = DB::table('ppdb')->insertGetId($row);
                 $path = $request->file('berkas_gabungan')->storeAs($folder, 'berkas-gabungan.pdf', 'local');
-                if (!$path) throw new RuntimeException('Berkas gagal disimpan.');
+                if (!$path) {
+                    throw new RuntimeException('Berkas gagal disimpan.');
+                }
                 DB::table('dokumen_ppdb')->insert([
-                    'ppdb_id'=>$id, 'jenis_dokumen'=>PpdbForm::BUNDLE, 'file_path'=>$path,
-                    'status_verifikasi'=>'pending', 'catatan_revisi'=>null,
+                    'ppdb_id' => $id,
+                    'jenis_dokumen' => PpdbForm::BUNDLE,
+                    'file_path' => $path,
+                    'status_verifikasi' => 'pending',
+                    'catatan_revisi' => null,
                 ]);
                 return $id;
             });
         } catch (Throwable $e) {
-            try { Storage::disk('local')->deleteDirectory($folder); }
-            catch (Throwable $cleanupError) { report($cleanupError); }
+            try {
+                Storage::disk('local')->deleteDirectory($folder);
+            } catch (Throwable $cleanupError) {
+                report($cleanupError);
+            }
             if ($e instanceof QueryException && (int) ($e->errorInfo[1] ?? 0) === 1062) {
-                throw ValidationException::withMessages(['nik_anak'=>'Identitas pendaftar sudah terdaftar.']);
+                throw ValidationException::withMessages(['nik_anak' => 'Identitas pendaftar sudah terdaftar.']);
             }
             report($e);
             return back()->withInput()->with('error', 'Pendaftaran gagal disimpan. Silakan coba kembali.');
         }
 
-        // Simpan hak akses hasil hanya pada sesi browser pendaftar.
+        $user = $request->user();
+
+        // Jika pendaftaran dilakukan oleh Super Admin
+        if ($user && $user->role === 'super_admin' && (int) $user->status === 1) {
+            return redirect('/super-admin/data-siswa')->with('success', 'Pendaftaran siswa baru berhasil ditambahkan dengan nomor ' . $nomor . '. Silakan lakukan verifikasi pada menu Kelola PPDB.');
+        }
+        // Jika pendaftaran dilakukan oleh orang tua
         $request->session()->put('ppdb_hasil_id', $ppdbId);
 
         return redirect()->route('ppdb.hasil');
@@ -87,10 +109,7 @@ class PpdbController extends Controller
         $ppdb = DB::table('ppdb')->where('id', $id)->first();
         abort_unless($ppdb, 404);
 
-        $dokumen = DB::table('dokumen_ppdb')
-            ->where('ppdb_id', $id)
-            ->select('jenis_dokumen', 'status_verifikasi')
-            ->orderBy('id')->get();
+        $dokumen = DB::table('dokumen_ppdb')->where('ppdb_id', $id)->select('jenis_dokumen', 'status_verifikasi')->orderBy('id')->get();
 
         $siswa = $ppdb->user_id ? DB::table('siswas')->where('user_id', $ppdb->user_id)->first() : null;
         return compact('ppdb', 'dokumen', 'siswa');
@@ -98,9 +117,7 @@ class PpdbController extends Controller
 
     public function hasil(Request $request)
     {
-        return response()->view('auth.hasil', $this->dataHasil($request))
-            ->header('Cache-Control', 'private, no-store, max-age=0')
-            ->header('Referrer-Policy', 'no-referrer');
+        return response()->view('auth.hasil', $this->dataHasil($request))->header('Cache-Control', 'private, no-store, max-age=0')->header('Referrer-Policy', 'no-referrer');
     }
 
     public function downloadPdf(Request $request)

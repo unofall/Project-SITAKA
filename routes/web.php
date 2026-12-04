@@ -117,19 +117,15 @@ Route::middleware(['auth', 'active', 'role:super_admin'])
         Route::put('/update-guru/{id}', [GuruController::class, 'update']);
         Route::delete('/delete-guru/{id}', [GuruController::class, 'delete']);
 
-        Route::get('/data-siswa', [SiswaController::class, 'index']);
+        Route::get('/data-siswa', [SiswaController::class, 'index'])->name('super-admin.data-siswa');
         // Detail siswa
         Route::get('/detail-siswa/{id}', [SiswaController::class, 'detail']);
-
         // Edit siswa
         Route::get('/edit-siswa/{id}', [SiswaController::class, 'edit']);
-
         // Update siswa
         Route::put('/update-siswa/{id}', [SiswaController::class, 'update']);
-
         // Ubah status siswa
         Route::patch('/status-siswa/{id}', [SiswaController::class, 'ubahStatus']);
-
         // Lihat foto siswa
         Route::get('/data-siswa/{id}/foto', [SiswaController::class, 'foto']);
 
@@ -152,16 +148,12 @@ Route::middleware(['auth', 'active', 'role:super_admin'])
         Route::get('/data-ppdb/{id}/dokumen/{dokumenId}', [SuperAdminPpdbController::class, 'dokumen']);
         // Lihat dokumen
         Route::get('/data-ppdb/{id}/dokumen/{dokumenId}/lihat', [SuperAdminPpdbController::class, 'lihatDokumen']);
-
         // Verifikasi dokumen
         Route::patch('/data-ppdb/{id}/dokumen/{dokumenId}', [SuperAdminPpdbController::class, 'verifikasiDokumen']);
-
         // Simpan seluruh verifikasi dokumen PPDB
         Route::patch('/data-ppdb/{id}/verifikasi', [SuperAdminPpdbController::class, 'verifikasiSemua']);
-
         // Terima calon siswa
         Route::post('/data-ppdb/{id}/terima', [SuperAdminPpdbController::class, 'terima']);
-
         // Tolak calon siswa
         Route::patch('/data-ppdb/{id}/tolak', [SuperAdminPpdbController::class, 'tolak']);
         Route::delete('/delete-ppdb/{id}', [SuperAdminPpdbController::class, 'delete']);

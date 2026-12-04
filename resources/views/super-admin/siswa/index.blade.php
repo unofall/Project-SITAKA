@@ -272,8 +272,10 @@
             <h1 class="font-heading fs-3 fw-black text-sitaka-dark mb-1">Data Siswa</h1>
             <small class="text-muted">Kelola biodata peserta didik dan status akun SITAKA.</small>
         </div>
-        <a href="{{ route('ppdb.daftar') }}" target="_blank" rel="noopener noreferrer" class="btn btn-sitaka-primary">
-            <i class="bi bi-person-plus-fill me-1"></i> Registrasi Siswa Baru
+        <a href="{{ url('/register') }}" class="btn btn-sitaka-primary">
+            <i class="bi bi-person-plus-fill me-1"></i>
+            Registrasi Siswa Baru
+
         </a>
     </div>
 
