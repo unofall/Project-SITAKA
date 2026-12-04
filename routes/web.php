@@ -160,10 +160,11 @@ Route::middleware(['auth', 'active', 'role:super_admin'])
         Route::patch('/data-ppdb/{id}/verifikasi', [SuperAdminPpdbController::class, 'verifikasiSemua']);
 
         // Terima calon siswa
-        Route::patch('/data-ppdb/{id}/terima', [SuperAdminPpdbController::class, 'terima']);
+        Route::post('/data-ppdb/{id}/terima', [SuperAdminPpdbController::class, 'terima']);
 
         // Tolak calon siswa
         Route::patch('/data-ppdb/{id}/tolak', [SuperAdminPpdbController::class, 'tolak']);
+        Route::delete('/delete-ppdb/{id}', [SuperAdminPpdbController::class, 'delete']);
 
         Route::get('/absensi-guru', function () {
             return view('super-admin.absensi.guru');

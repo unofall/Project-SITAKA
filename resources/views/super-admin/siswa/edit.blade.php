@@ -10,10 +10,10 @@
     @php
         $sections = [
             'Identitas Siswa' => [
-                ['nama','Nama Lengkap','text',true,150], ['nik_anak','NIK Anak','text',true,16], ['tempat_lahir','Tempat Lahir','text',true,100], ['tanggal_lahir','Tanggal Lahir','date',true,null], ['jenis_kelamin','Jenis Kelamin','select',true,['Laki-laki','Perempuan']], ['agama','Agama','text',true,30], ['ukuran_baju','Ukuran Baju','select',false,['S','M','L','XL','Jumbo']], ['anak_ke','Anak Ke','number',false,[1,15]], ['jumlah_saudara','Jumlah Saudara','number',false,[0,15]],
+                ['nis','NIS / Nomor Induk Siswa','text',false,30], ['nisn','NISN','text',false,10], ['nama','Nama Lengkap','text',true,150], ['nik_anak','NIK Anak','text',false,16], ['tempat_lahir','Tempat Lahir','text',true,100], ['tanggal_lahir','Tanggal Lahir','date',true,null], ['jenis_kelamin','Jenis Kelamin','select',true,['Laki-laki','Perempuan']], ['agama','Agama','text',true,30], ['ukuran_baju','Ukuran Baju','select',false,['S','M','L','XL','Jumbo']], ['tinggi_badan','Tinggi Badan (cm)','number',false,[30,250,0.01]], ['berat_badan','Berat Badan (kg)','number',false,[1,300,0.01]], ['anak_ke','Anak Ke','number',false,[1,30]], ['jumlah_saudara','Jumlah Saudara','number',false,[0,30]],
             ],
             'Data Orang Tua / Wali' => [
-                ['nama_ayah','Nama Ayah','text',false,150], ['pekerjaan_ayah','Pekerjaan Ayah','text',false,100], ['nama_ibu','Nama Ibu','text',false,150], ['pekerjaan_ibu','Pekerjaan Ibu','text',false,100], ['nama_wali','Nama Wali','text',false,150], ['no_hp_orang_tua','Nomor HP / WhatsApp','tel',true,20], ['email_orang_tua','Email Kontak Orang Tua','email',false,150], ['alamat','Alamat Domisili','textarea',true,2000],
+                ['nama_ayah','Nama Ayah','text',false,150], ['pekerjaan_ayah','Pekerjaan Ayah','text',false,100], ['penghasilan_ayah','Penghasilan Ayah per Bulan (Rp)','number',false,[0,999999999999,1]], ['nama_ibu','Nama Ibu','text',false,150], ['pekerjaan_ibu','Pekerjaan Ibu','text',false,100], ['penghasilan_ibu','Penghasilan Ibu per Bulan (Rp)','number',false,[0,999999999999,1]], ['nama_wali','Nama Wali','text',false,150], ['no_hp_orang_tua','Nomor HP / WhatsApp','tel',true,20], ['email_orang_tua','Email Kontak Orang Tua','email',false,150], ['alamat','Alamat Domisili','textarea',true,2000],
             ],
         ];
     @endphp
@@ -38,13 +38,25 @@
                             @elseif ($type === 'textarea')
                                 <textarea name="{{ $name }}" id="{{ $name }}" class="form-control siswa-form-control @error($name) is-invalid @enderror" maxlength="{{ $extra }}" @if($required) required @endif>{{ $value }}</textarea>
                             @else
-                                <input type="{{ $type }}" name="{{ $name }}" id="{{ $name }}" value="{{ $value }}" class="form-control siswa-form-control @error($name) is-invalid @enderror" @if($required) required @endif @if($type === 'number') min="{{ $extra[0] }}" max="{{ $extra[1] }}" @elseif($extra) maxlength="{{ $extra }}" @endif @if($name === 'nik_anak') inputmode="numeric" pattern="[0-9]{16}" @endif>
+                                <input type="{{ $type }}" name="{{ $name }}" id="{{ $name }}" value="{{ $value }}" class="form-control siswa-form-control @error($name) is-invalid @enderror" @if($required) required @endif @if($type === 'number') min="{{ $extra[0] }}" max="{{ $extra[1] }}" step="{{ $extra[2] ?? 1 }}" @elseif($extra) maxlength="{{ $extra }}" @endif @if($name === 'nik_anak') inputmode="numeric" pattern="[0-9]{16}" @elseif($name === 'nisn') inputmode="numeric" pattern="[0-9]{10}" @endif>
                             @endif
                             @error($name)<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                     @endforeach
                 </div>
             </div>
+        @endforeach
+        @foreach(\App\Support\PpdbForm::pages() as $page)
+            @foreach($page as $title=>$names)
+                @php($extraNames = array_values(array_intersect($names, array_diff(\App\Support\PpdbForm::newColumns(), ['nama_wali']))))
+                @if(count($extraNames))
+                    <div class="siswa-form-card p-4 mb-4"><h2 class="fs-6 fw-bold mb-3">{{ $title }} — Data Tambahan</h2><div class="row g-3">
+                    @foreach($extraNames as $name)
+                        @include('auth._ppdb-field',['name'=>$name,'default'=>$name === 'tanggal_masuk_sekolah_asal' && $siswa->{$name} ? \Carbon\Carbon::parse($siswa->{$name})->toDateString() : $siswa->{$name},'optionalOverride'=>true])
+                    @endforeach
+                    </div></div>
+                @endif
+            @endforeach
         @endforeach
         <div class="siswa-form-card p-4 mb-4"><div class="siswa-section-title"><div class="siswa-section-icon"><i class="bi bi-shield-check"></i></div><h2 class="fs-6 fw-bold mb-0">Akademik & Akun Login</h2></div>
             <div class="row g-3">

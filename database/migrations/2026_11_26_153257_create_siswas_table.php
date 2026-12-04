@@ -33,6 +33,11 @@ return new class extends Migration
                 'S', 'M', 'L', 'XL', 'Jumbo'
             ])->nullable();
 
+            $table->decimal('tinggi_badan', 5, 1)->nullable(); // cm
+            $table->decimal('berat_badan', 5, 1)->nullable(); // kg
+            $table->unsignedBigInteger('penghasilan_ayah')->nullable(); // Rp/bulan
+            $table->unsignedBigInteger('penghasilan_ibu')->nullable(); // Rp/bulan
+
             // Data orang tua atau wali
             $table->string('nama_ayah', 150)->nullable();
             $table->string('nama_ibu', 150)->nullable();

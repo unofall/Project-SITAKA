@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\PpdbForm;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -16,117 +17,58 @@ class PpdbController extends Controller
 {
     public function store(Request $request)
     {
-        $data = $request->validate([
-            // Data calon siswa
-            'nik_anak' => ['required', 'digits:16', 'unique:ppdb,nik_anak'],
-            'nama_lengkap_anak' => 'required|string|max:150',
-            'tempat_lahir' => 'required|string|max:100',
-            'tanggal_lahir' => 'required|date|before_or_equal:today',
-            'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
-            'agama' => 'required|in:Islam,Kristen Protestan,Katolik,Hindu,Buddha,Konghucu',
-            'ukuran_baju' => 'required|in:S,M,L,XL,Jumbo',
-            'anak_ke' => 'required|integer|min:1|max:15',
-            'jumlah_saudara' => 'nullable|integer|min:0|max:15',
-
-            // Data orang tua
-            'nama_ayah' => 'required|string|max:150',
-            'pekerjaan_ayah' => 'required|string|max:100',
-            'nama_ibu' => 'required|string|max:150',
-            'pekerjaan_ibu' => 'required|string|max:100',
-            'no_whatsapp' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9]{8,19}$/'],
-            'email_ortu' => 'nullable|email|max:150',
-            'alamat_domisili' => 'required|string|max:2000',
-
-            // Berkas dan pernyataan
-            'berkas_akta' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
-            'berkas_kk' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
-            'berkas_foto' => 'required|image|mimes:jpg,jpeg,png|max:2048',
-            'bukti_pembayaran' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
-            'pernyataan_ortu' => 'accepted',
-        ], [
-            'nik_anak.digits' => 'NIK anak harus terdiri dari 16 digit.',
-            'nik_anak.unique' => 'NIK anak sudah terdaftar pada PPDB.',
-            'no_whatsapp.regex' => 'Masukkan nomor WhatsApp yang valid tanpa spasi.',
-            'pernyataan_ortu.accepted' => 'Pernyataan orang tua wajib disetujui.',
-            '*.max' => 'Ukuran atau panjang data :attribute melebihi batas yang diizinkan.',
+        $rules = PpdbForm::rules();
+        $rules['tanggal_masuk_sekolah_asal'] = 'exclude_unless:jenis_pendaftaran,pindahan|required|date_format:Y-m-d|after_or_equal:tanggal_lahir|before_or_equal:today';
+        $rules['sekolah_asal'] = 'exclude_unless:jenis_pendaftaran,pindahan|required|string|max:150';
+        $rules['nik_anak'] = ['nullable', 'required_if:kewarganegaraan,WNI', 'digits:16', 'unique:ppdb,nik_anak', 'unique:siswas,nik_anak'];
+        $rules['no_kitas'] = ['nullable', 'required_if:kewarganegaraan,WNA', 'string', 'max:40', 'unique:ppdb,no_kitas', 'unique:siswas,no_kitas'];
+        $rules['berkas_gabungan'] = 'required|file|mimes:pdf|mimetypes:application/pdf|max:10240';
+        $rules['pernyataan_ortu'] = 'accepted';
+        $data = $request->validate($rules, [
+            'tanggal_masuk_sekolah_asal.required' => 'Tanggal masuk sekolah asal wajib diisi untuk siswa pindahan.',
+            'tanggal_masuk_sekolah_asal.after_or_equal' => 'Tanggal masuk sekolah asal tidak boleh sebelum tanggal lahir.',
+            'tanggal_masuk_sekolah_asal.before_or_equal' => 'Tanggal masuk sekolah asal tidak boleh melebihi hari ini.',
+            'sekolah_asal.required' => 'Sekolah asal wajib diisi untuk siswa pindahan.',
+            'berkas_gabungan.required' => 'Unggah satu PDF berisi keempat dokumen wajib.',
+            'berkas_gabungan.max' => 'Ukuran PDF maksimal 10 MB.',
         ]);
-
+        if (!empty($data['tahun_mulai_beasiswa']) && !empty($data['tahun_selesai_beasiswa']) && $data['tahun_selesai_beasiswa'] < $data['tahun_mulai_beasiswa']) {
+            throw ValidationException::withMessages(['tahun_selesai_beasiswa'=>'Tahun selesai tidak boleh sebelum tahun mulai.']);
+        }
+        if ($data['jenis_pendaftaran'] !== 'pindahan') {
+            $data['sekolah_asal'] = null;
+            $data['tanggal_masuk_sekolah_asal'] = null;
+        }
+        if ($data['kewarganegaraan'] === 'WNI') $data['no_kitas'] = null;
         $nomor = 'PPDB-' . now()->format('Ymd') . '-' . Str::ulid();
         $folder = 'berkas_ppdb/' . $nomor;
-
         try {
             $ppdbId = DB::transaction(function () use ($request, $data, $nomor, $folder) {
-                $ppdbId = DB::table('ppdb')->insertGetId([
-                    'user_id' => null,
-                    'no_pendaftaran' => $nomor,
-                    'nama_calon_siswa' => $data['nama_lengkap_anak'],
-                    'pilihan_program' => 'Belum ditentukan',
-                    'status_daftar' => 'pending',
-                    'tgl_daftar' => now(),
-
-                    'nik_anak' => $data['nik_anak'],
-                    'tempat_lahir' => $data['tempat_lahir'],
-                    'tanggal_lahir' => $data['tanggal_lahir'],
-                    'jenis_kelamin' => $data['jenis_kelamin'],
-                    'agama' => $data['agama'],
-                    'ukuran_baju' => $data['ukuran_baju'],
-                    'anak_ke' => $data['anak_ke'],
-                    'jumlah_saudara' => $data['jumlah_saudara'] ?? null,
-                    'nama_ayah' => $data['nama_ayah'],
-                    'pekerjaan_ayah' => $data['pekerjaan_ayah'],
-                    'nama_ibu' => $data['nama_ibu'],
-                    'pekerjaan_ibu' => $data['pekerjaan_ibu'],
-                    'no_whatsapp' => $data['no_whatsapp'],
-                    'email_ortu' => $data['email_ortu'] ?? null,
-                    'alamat_domisili' => $data['alamat_domisili'],
-                    'pernyataan_ortu' => true,
-                ]);
-
-                $berkas = [
-                    'berkas_akta' => 'Akta Kelahiran',
-                    'berkas_kk' => 'Kartu Keluarga',
-                    'berkas_foto' => 'Pas Foto Anak',
-                    'bukti_pembayaran' => 'Bukti Pembayaran',
+                $row = [
+                    'user_id'=>null, 'no_pendaftaran'=>$nomor,
+                    'nama_calon_siswa'=>$data['nama_lengkap_anak'],
+                    'pilihan_program'=>'Belum ditentukan', 'status_daftar'=>'pending',
+                    'tgl_daftar'=>now(), 'pernyataan_ortu'=>true, 'format_berkas'=>'gabungan',
                 ];
-
-                foreach ($berkas as $input => $jenis) {
-                    // Simpan pada disk lokal privat, bukan public.
-                    $path = $request->file($input)->store($folder, 'local');
-
-                    if (!$path) {
-                        throw new RuntimeException('Berkas gagal disimpan.');
-                    }
-
-                    DB::table('dokumen_ppdb')->insert([
-                        'ppdb_id' => $ppdbId,
-                        'jenis_dokumen' => $jenis,
-                        'file_path' => $path,
-                        'status_verifikasi' => 'pending',
-                        'catatan_revisi' => null,
-                    ]);
+                foreach (PpdbForm::fields() as $key => $field) {
+                    if ($key !== 'nama_lengkap_anak') $row[$key] = $data[$key] ?? null;
                 }
-
-                return $ppdbId;
+                $id = DB::table('ppdb')->insertGetId($row);
+                $path = $request->file('berkas_gabungan')->storeAs($folder, 'berkas-gabungan.pdf', 'local');
+                if (!$path) throw new RuntimeException('Berkas gagal disimpan.');
+                DB::table('dokumen_ppdb')->insert([
+                    'ppdb_id'=>$id, 'jenis_dokumen'=>PpdbForm::BUNDLE, 'file_path'=>$path,
+                    'status_verifikasi'=>'pending', 'catatan_revisi'=>null,
+                ]);
+                return $id;
             });
         } catch (Throwable $e) {
-            // Transaksi membatalkan data; hapus pula berkas yang telanjur tersimpan.
-            try {
-                if (!Storage::disk('local')->deleteDirectory($folder)) {
-                    report(new RuntimeException('Pembersihan folder PPDB gagal.'));
-                }
-            } catch (Throwable $cleanupError) {
-                report($cleanupError);
+            try { Storage::disk('local')->deleteDirectory($folder); }
+            catch (Throwable $cleanupError) { report($cleanupError); }
+            if ($e instanceof QueryException && (int) ($e->errorInfo[1] ?? 0) === 1062) {
+                throw ValidationException::withMessages(['nik_anak'=>'Identitas pendaftar sudah terdaftar.']);
             }
-
-            if ($e instanceof QueryException && (int) ($e->errorInfo[1] ?? 0) === 1062
-                && DB::table('ppdb')->where('nik_anak', $data['nik_anak'])->exists()) {
-                throw ValidationException::withMessages([
-                    'nik_anak' => 'NIK anak sudah terdaftar pada PPDB.',
-                ]);
-            }
-
             report($e);
-
             return back()->withInput()->with('error', 'Pendaftaran gagal disimpan. Silakan coba kembali.');
         }
 
@@ -150,7 +92,8 @@ class PpdbController extends Controller
             ->select('jenis_dokumen', 'status_verifikasi')
             ->orderBy('id')->get();
 
-        return compact('ppdb', 'dokumen');
+        $siswa = $ppdb->user_id ? DB::table('siswas')->where('user_id', $ppdb->user_id)->first() : null;
+        return compact('ppdb', 'dokumen', 'siswa');
     }
 
     public function hasil(Request $request)

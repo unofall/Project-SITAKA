@@ -85,7 +85,8 @@
         ];
         $item = $status[$ppdb->status_daftar] ?? [$ppdb->status_daftar, 'secondary'];
         $terbuka = in_array($ppdb->status_daftar, ['pending', 'diproses'], true) && $ppdb->user_id === null;
-        $requiredDocs = ['Akta Kelahiran', 'Kartu Keluarga', 'Pas Foto Anak', 'Bukti Pembayaran'];
+        $requiredDocs = \App\Support\PpdbForm::requiredDocs($ppdb);
+        $docTotal = count($requiredDocs);
         $missingDocs = collect($requiredDocs)->filter(
             fn($jenis) => $ppdb->dokumen->where('jenis_dokumen', $jenis)->isEmpty(),
         );
@@ -111,30 +112,12 @@
         foreach ($requiredDocs as $jenis) {
             $semuaValid = $semuaValid && $ppdb->dokumen->where('jenis_dokumen', $jenis)->count() === 1;
         }
-        $biodata = [
-            'NIK Anak' => $ppdb->nik_anak,
-            'Nama Lengkap' => $ppdb->nama_calon_siswa,
-            'Tempat Lahir' => $ppdb->tempat_lahir,
-            'Tanggal Lahir' => $ppdb->tanggal_lahir
-                ? \Carbon\Carbon::parse($ppdb->tanggal_lahir)->format('d M Y')
-                : null,
-            'Jenis Kelamin' => $ppdb->jenis_kelamin,
-            'Agama' => $ppdb->agama,
-            'Ukuran Baju' => $ppdb->ukuran_baju,
-            'Anak Ke-' => $ppdb->anak_ke,
-            'Jumlah Saudara' => $ppdb->jumlah_saudara,
-            'Kelompok Kelas' => $ppdb->pilihan_program,
-        ];
-        $orangTua = [
-            'Nama Ayah' => $ppdb->nama_ayah,
-            'Pekerjaan Ayah' => $ppdb->pekerjaan_ayah,
-            'Nama Ibu' => $ppdb->nama_ibu,
-            'Pekerjaan Ibu' => $ppdb->pekerjaan_ibu,
-            'WhatsApp' => $ppdb->no_whatsapp,
-            'Email' => $ppdb->email_ortu,
-            'Alamat' => $ppdb->alamat_domisili,
-            'Persetujuan' => $ppdb->pernyataan_ortu ? 'Disetujui' : 'Belum disetujui',
-        ];
+        $sections = \App\Support\PpdbForm::sections($ppdb);
+        $sections['Register Peserta Didik']['NIS'] = $ppdb->siswa?->nis ?? '-';
+        $sections['Register Peserta Didik']['NISN'] = $ppdb->siswa?->nisn ?? '-';
+        $sections['Register Peserta Didik']['Tanggal Masuk TK Ade Irma'] = \App\Support\PpdbForm::display($ppdb->siswa?->tanggal_masuk, 'tanggal_masuk');
+        $sections['Register Peserta Didik']['Kelompok Kelas'] = $ppdb->pilihan_program;
+        $sections['Register Peserta Didik']['Persetujuan'] = $ppdb->pernyataan_ortu ? 'Disetujui' : 'Belum disetujui';
     @endphp
     <div id="detailPpdb">
         <nav aria-label="breadcrumb">
@@ -177,7 +160,7 @@
                 class="badge rounded-pill bg-{{ $item[1] }} bg-opacity-10 text-{{ $item[1] }} px-3 py-2">{{ $item[0] }}</span>
         </div>
         <div class="row g-3 mb-4">
-            @foreach (['Data Calon Siswa' => $biodata, 'Data Orang Tua' => $orangTua] as $judul => $fields)
+            @foreach ($sections as $judul => $fields)
                 <div class="col-lg-6">
                     <div class="card-sitaka bg-white shadow-sm rounded-3xl p-4 h-100">
                         <h2 class="fs-6 fw-bold text-sitaka-dark mb-3">{{ $judul }}</h2>
@@ -193,15 +176,18 @@
         <div class="card-sitaka bg-white shadow-sm rounded-3xl p-4 mb-4">
             <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
                 <h2 class="fs-6 fw-bold text-sitaka-dark mb-0">Verifikasi Berkas & Pembayaran</h2><span
-                    id="validCount" class="fw-semibold text-sitaka-primary small">{{ $validCount }}/4 dokumen valid</span>
+                    id="validCount" class="fw-semibold text-sitaka-primary small">{{ $validCount }}/{{ $docTotal }} berkas valid</span>
             </div>
             <div id="docProgress" class="progress pp-progress mb-3" role="progressbar" aria-label="Dokumen valid"
-                aria-valuenow="{{ $validCount }}" aria-valuemin="0" aria-valuemax="4">
-                <div id="docProgressBar" class="progress-bar bg-success" style="width:{{ $validCount * 25 }}%"></div>
+                aria-valuenow="{{ $validCount }}" aria-valuemin="0" aria-valuemax="{{ $docTotal }}">
+                <div id="docProgressBar" class="progress-bar bg-success" style="width:{{ $validCount / $docTotal * 100 }}%"></div>
             </div>
             @if ($missingDocs->isNotEmpty())
                 <div class="alert alert-warning small">Berkas belum tersedia: {{ $missingDocs->implode(', ') }}. Lengkapi
                     melalui prosedur resmi sekolah sebelum menerima pendaftaran.</div>
+            @endif
+            @if(($ppdb->format_berkas ?? null) === 'gabungan')
+                <div class="alert alert-info small">Periksa isi PDF: Akta Kelahiran, KK, Pas Foto Anak, Bukti Pembayaran. Tandai valid hanya jika semua lengkap dan pembayaran sudah cocok.</div>
             @endif
             <p class="small text-muted">Lihat atau unduh setiap dokumen sebelum menerima calon siswa. Untuk bukti
                 pembayaran, cocokkan nominal dan mutasi rekening sekolah.</p>
@@ -288,7 +274,7 @@
                 <p class="small text-muted">Setelah diterima, akun login dan profil siswa dibuat secara otomatis. Pastikan
                     seluruh data benar.</p>
                 @if (!$semuaValid)
-                    <div class="alert alert-warning small">Keempat dokumen, termasuk bukti pembayaran, harus valid sebelum
+                    <div class="alert alert-warning small">Seluruh berkas, termasuk bukti pembayaran, harus valid sebelum
                         siswa dapat diterima.</div>
                 @elseif($kelas->isEmpty())
                     <div class="alert alert-warning small">Belum ada kelas pada tahun ajaran aktif.</div>
@@ -296,7 +282,6 @@
                     <form id="formTerima" action="/super-admin/data-ppdb/{{ $ppdb->id }}/terima" method="POST"
                         onsubmit="return confirm('Terima calon siswa dan buat akun siswa sekarang?')">
                         @csrf
-                        @method('PATCH')
                         <div class="row g-3">
                             <div class="col-md-6"><label for="kelas_id"
                                     class="form-label small fw-bold">Kelas</label><select name="kelas_id" id="kelas_id"
@@ -308,10 +293,17 @@
                                     @endforeach
                                 </select></div>
                             <div class="col-md-6">
-                                <label for="tanggal_masuk" class="form-label small fw-bold">Tanggal Masuk</label>
+                                <label for="tanggal_masuk" class="form-label small fw-bold">Tanggal Masuk TK Ade Irma</label>
                                 <input type="date" id="tanggal_masuk" class="form-control" value="{{ now()->toDateString() }}" disabled>
                                 <small class="text-muted">Otomatis mengikuti tanggal penerimaan.</small>
                             </div>
+                            @if ($ppdb->jenis_pendaftaran === 'pindahan' && !$ppdb->tanggal_masuk_sekolah_asal)
+                                <div class="col-md-6">
+                                    <label for="tanggal_masuk_sekolah_asal" class="form-label small fw-bold">Tanggal Masuk Sekolah Asal</label>
+                                    <input type="date" id="tanggal_masuk_sekolah_asal" name="tanggal_masuk_sekolah_asal" class="form-control" value="{{ old('tanggal_masuk_sekolah_asal') }}" min="{{ \Carbon\Carbon::parse($ppdb->tanggal_lahir)->toDateString() }}" max="{{ now()->toDateString() }}" required>
+                                    <small class="text-muted">Lengkapi riwayat sekolah asal untuk data pindahan lama.</small>
+                                </div>
+                            @endif
                             <div class="col-12">
                                 <label for="email" class="form-label small fw-bold">Email Login Akun Siswa</label>
                                 <input type="email" id="email" class="form-control" value="{{ $emailLogin }}" disabled>
@@ -334,8 +326,7 @@
                 <form method="POST" action="/super-admin/data-ppdb/{{ $ppdb->id }}/tolak"
                     onsubmit="return confirm('Yakin ingin menolak pendaftaran ini?')">
                     @csrf
-                    @method('PATCH')
-                    <a href="#" class="btn btn-outline-danger"
+                    <a href="/super-admin/data-ppdb/{{ $ppdb->id }}/tolak" class="btn btn-outline-danger"
                         onclick="event.preventDefault(); this.closest('form').requestSubmit();"><i
                             class="bi bi-x-circle me-1"></i> Tolak Pendaftaran</a>
                 </form>
@@ -357,7 +348,7 @@
         if (!form) return;
 
         const selects = Array.from(form.querySelectorAll('.js-doc-status'));
-        const requiredDocs = ['Akta Kelahiran', 'Kartu Keluarga', 'Pas Foto Anak', 'Bukti Pembayaran'];
+        const requiredDocs = @json($requiredDocs);
         const statuses = {
             pending: ['Menunggu', 'warning'],
             valid: ['Valid', 'success'],
@@ -387,15 +378,15 @@
                 const matching = selects.filter(select => select.dataset.jenis === jenis);
                 return matching.length === 1 && matching[0].value === 'valid';
             }).length;
-            document.getElementById('validCount').textContent = `${valid}/4 dokumen valid`;
+            document.getElementById('validCount').textContent = `${valid}/${requiredDocs.length} berkas valid`;
             document.getElementById('docProgress').setAttribute('aria-valuenow', valid);
-            document.getElementById('docProgressBar').style.width = `${valid * 25}%`;
+            document.getElementById('docProgressBar').style.width = `${valid / requiredDocs.length * 100}%`;
             document.getElementById('verificationHint').textContent = dirty
                 ? 'Perubahan belum disimpan. Klik Simpan Semua Verifikasi.'
                 : 'Tidak ada perubahan yang belum disimpan.';
 
             if (btnTerima) {
-                const locked = dirty || valid !== 4 || selects.some(select => select.value !== 'valid');
+                const locked = dirty || valid !== requiredDocs.length || selects.some(select => select.value !== 'valid');
                 btnTerima.classList.toggle('disabled', locked);
                 btnTerima.setAttribute('aria-disabled', String(locked));
                 document.getElementById('kelas_id').disabled = locked;

@@ -1,8 +1,1 @@
-<!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><title>Bukti Pendaftaran</title>
-<style>
-@page { margin: 14mm 15mm; }
-@include('auth._bukti-style')
-</style></head><body>
-@include('auth._bukti')
-</body></html>
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Formulir Peserta Didik</title><style>body{margin:0;padding:0;} @include('auth._bukti-style')</style></head><body>@include('auth._bukti',['isPdf'=>true])</body></html>

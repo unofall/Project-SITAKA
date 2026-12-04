@@ -4,6 +4,7 @@ namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Ppdb;
+use App\Support\PpdbForm;
 use App\Models\DokumenPpdb;
 use App\Models\Siswa;
 use App\Models\User;
@@ -190,24 +191,32 @@ class PpdbController extends Controller
         $this->checkAccess();
         $data = $request->validate([
             'kelas_id' => 'required|integer|exists:kelas,id',
+            'tanggal_masuk_sekolah_asal' => 'nullable|date_format:Y-m-d|before_or_equal:today',
         ]);
         try {
             DB::transaction(function () use ($id, $data) {
                 $ppdb = Ppdb::lockForUpdate()->findOrFail($id);
                 $this->pastikanTerbuka($ppdb);
                 $dokumen = $ppdb->dokumen()->get();
-                foreach (['Akta Kelahiran', 'Kartu Keluarga', 'Pas Foto Anak', 'Bukti Pembayaran'] as $jenis) {
+                if ($dokumen->count() !== count(PpdbForm::requiredDocs($ppdb))) {
+                    throw ValidationException::withMessages(['ppdb'=>'Jumlah berkas tidak sesuai format pendaftaran.']);
+                }
+                foreach (PpdbForm::requiredDocs($ppdb) as $jenis) {
                     $berkas = $dokumen->where('jenis_dokumen', $jenis);
                     if ($berkas->count() !== 1 || $berkas->first()->status_verifikasi !== 'valid'
                         || !$this->pathDokumenValid($berkas->first()->file_path)
                         || !Storage::disk('local')->exists($berkas->first()->file_path)) {
-                        throw ValidationException::withMessages(['ppdb' => 'Keempat dokumen, termasuk bukti pembayaran, wajib tersedia dan berstatus valid.']);
+                        throw ValidationException::withMessages(['ppdb' => 'Seluruh berkas wajib tersedia dan berstatus valid, termasuk bukti pembayaran.']);
                     }
+                }
+                if (($ppdb->format_berkas ?? null) === 'gabungan'
+                    && Storage::disk('local')->mimeType($dokumen->first()->file_path) !== 'application/pdf') {
+                    throw ValidationException::withMessages(['ppdb'=>'Berkas gabungan harus berformat PDF.']);
                 }
                 if ($dokumen->contains(fn ($d) => $d->status_verifikasi !== 'valid')) {
                     throw ValidationException::withMessages(['ppdb' => 'Masih ada dokumen yang belum valid.']);
                 }
-                foreach (['nik_anak', 'nama_calon_siswa', 'tempat_lahir', 'tanggal_lahir', 'jenis_kelamin', 'agama', 'no_whatsapp', 'alamat_domisili'] as $kolom) {
+                foreach (['nama_calon_siswa', 'tempat_lahir', 'tanggal_lahir', 'jenis_kelamin', 'agama', 'no_whatsapp', 'alamat_domisili'] as $kolom) {
                     if (blank($ppdb->{$kolom})) {
                         throw ValidationException::withMessages(['ppdb' => 'Biodata pendaftaran belum lengkap: ' . $kolom]);
                     }
@@ -215,7 +224,10 @@ class PpdbController extends Controller
                 if (!$ppdb->pernyataan_ortu) {
                     throw ValidationException::withMessages(['ppdb' => 'Pernyataan orang tua belum disetujui.']);
                 }
-                if (Siswa::where('nik_anak', $ppdb->nik_anak)->exists()) {
+                if (blank($ppdb->nik_anak) && blank($ppdb->no_kitas)) {
+                    throw ValidationException::withMessages(['ppdb'=>'Identitas NIK/KITAS belum lengkap.']);
+                }
+                if (($ppdb->nik_anak && Siswa::where('nik_anak', $ppdb->nik_anak)->exists()) || ($ppdb->no_kitas && Siswa::where('no_kitas', $ppdb->no_kitas)->exists())) {
                     throw ValidationException::withMessages(['ppdb' => 'NIK ini sudah terdapat pada data siswa.']);
                 }
                 $kelas = Kelas::lockForUpdate()->findOrFail($data['kelas_id']);
@@ -226,6 +238,16 @@ class PpdbController extends Controller
                 $jumlah = Siswa::where('kelas_id', $kelas->id)->where('status', 'aktif')->count();
                 if ($jumlah >= $kelas->kapasitas) {
                     throw ValidationException::withMessages(['kelas_id' => 'Kapasitas kelas sudah penuh.']);
+                }
+                // Riwayat sekolah asal berbeda dari tanggal masuk TK Ade Irma.
+                if ($ppdb->jenis_pendaftaran === 'pindahan') {
+                    $tanggalAsal = $ppdb->tanggal_masuk_sekolah_asal ?: ($data['tanggal_masuk_sekolah_asal'] ?? null);
+                    if (!$tanggalAsal || \Carbon\Carbon::parse($tanggalAsal)->lt(\Carbon\Carbon::parse($ppdb->tanggal_lahir)->startOfDay()) || \Carbon\Carbon::parse($tanggalAsal)->gt(now()->endOfDay())) {
+                        throw ValidationException::withMessages(['tanggal_masuk_sekolah_asal' => 'Isi tanggal masuk sekolah asal yang valid (antara tanggal lahir dan hari ini).']);
+                    }
+                    $ppdb->tanggal_masuk_sekolah_asal = \Carbon\Carbon::parse($tanggalAsal)->toDateString();
+                } else {
+                    $ppdb->tanggal_masuk_sekolah_asal = null;
                 }
                 // Penugasan eksplisit, tidak bergantung pada konfigurasi fillable User.
                 $user = new User();
@@ -243,9 +265,14 @@ class PpdbController extends Controller
                 $siswa->user_id = $user->id;
                 $siswa->nik_anak = $ppdb->nik_anak;
                 $siswa->nama = $ppdb->nama_calon_siswa;
-                foreach (['tempat_lahir', 'tanggal_lahir', 'jenis_kelamin', 'agama', 'ukuran_baju', 'anak_ke', 'jumlah_saudara', 'nama_ayah', 'nama_ibu', 'pekerjaan_ayah', 'pekerjaan_ibu'] as $kolom) {
+                foreach (['tempat_lahir', 'tanggal_lahir', 'jenis_kelamin', 'agama', 'ukuran_baju', 'anak_ke', 'jumlah_saudara', 'nama_ayah', 'nama_ibu', 'pekerjaan_ayah', 'pekerjaan_ibu', 'tinggi_badan', 'berat_badan', 'penghasilan_ayah', 'penghasilan_ibu'] as $kolom) {
                     $siswa->{$kolom} = $ppdb->{$kolom};
                 }
+                foreach (PpdbForm::newColumns() as $kolom) {
+                    $siswa->{$kolom} = $ppdb->{$kolom};
+                }
+                $siswa->nis = null;
+                $siswa->nisn = null;
                 $siswa->no_hp_orang_tua = $ppdb->no_whatsapp;
                 $siswa->email_orang_tua = $ppdb->email_ortu;
                 $siswa->alamat = $ppdb->alamat_domisili;
@@ -280,5 +307,115 @@ class PpdbController extends Controller
             $ppdb->save();
         });
         return back()->with('success', 'Pendaftaran berhasil ditolak.');
+    }
+
+    public function delete($id)
+    {
+        $this->checkAccess();
+
+        try {
+            $hasil = DB::transaction(function () use ($id) {
+                $ppdb = Ppdb::lockForUpdate()->findOrFail($id);
+
+                // PPDB yang sudah diterima adalah arsip siswa.
+                if ($ppdb->user_id !== null || !in_array($ppdb->status_daftar,
+                    ['pending', 'diproses', 'ditolak'], true)) {
+                    throw ValidationException::withMessages([
+                        'ppdb' => 'Pendaftaran yang sudah diterima tidak boleh dihapus.',
+                    ]);
+                }
+
+                $paths = $ppdb->dokumen()->lockForUpdate()
+                    ->pluck('file_path')->unique()->values()->all();
+
+                // Pastikan setiap file berada di folder pendaftaran ini.
+                $nomor = (string) $ppdb->no_pendaftaran;
+                if (!preg_match('/\A[A-Za-z0-9-]+\z/', $nomor)) {
+                    throw ValidationException::withMessages([
+                        'ppdb' => 'Nomor pendaftaran tidak valid.',
+                    ]);
+                }
+                $folders = ['berkas_ppdb/' . $nomor, 'ppdb-private/' . $nomor];
+
+                foreach ($paths as $path) {
+                    if (!$this->pathDokumenValid($path)
+                        || !in_array(dirname($path), $folders, true)
+                        || !preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]*\z/', basename($path))) {
+                        throw ValidationException::withMessages([
+                            'ppdb' => 'Lokasi dokumen tidak sesuai. Periksa file_path sebelum menghapus.',
+                        ]);
+                    }
+                }
+
+                // Jangan menghapus file yang masih dirujuk data lain.
+                if ($paths && (DokumenPpdb::where('ppdb_id', '!=', $ppdb->id)
+                        ->whereIn('file_path', $paths)->exists()
+                    || Siswa::whereIn('foto', $paths)->exists())) {
+                    throw ValidationException::withMessages([
+                        'ppdb' => 'Dokumen masih digunakan oleh data lain.',
+                    ]);
+                }
+
+                $ppdb->dokumen()->delete();
+                if (!$ppdb->delete()) {
+                    throw new \RuntimeException('Penghapusan PPDB dibatalkan.');
+                }
+
+                return compact('paths', 'folders');
+            });
+        } catch (QueryException $e) {
+            report($e);
+            return back()->with('error', 'Pendaftaran gagal dihapus. Periksa relasi database.');
+        }
+
+        // Hapus file fisik hanya setelah transaksi database berhasil.
+        $gagal = [];
+        $disk = Storage::disk('local');
+
+        foreach ($hasil['paths'] as $path) {
+            try {
+                if (!$disk->delete($path)) {
+                    throw new \RuntimeException('Gagal menghapus file PPDB: ' . $path);
+                }
+            } catch (\Throwable $e) {
+                report($e);
+                $gagal[] = $path;
+            }
+        }
+
+        // Hapus hanya folder pendaftaran yang sudah benar-benar kosong.
+        // Jangan menghapus file yang tidak tercatat atau folder pendaftar lain.
+        foreach ($hasil['folders'] as $folder) {
+            try {
+                if (!$disk->directoryExists($folder)) {
+                    continue;
+                }
+
+                if ($disk->files($folder) || $disk->directories($folder)) {
+                    $gagal[] = $folder;
+                    continue;
+                }
+
+                if (!$disk->deleteDirectory($folder)) {
+                    throw new \RuntimeException('Gagal menghapus folder PPDB: ' . $folder);
+                }
+            } catch (\Throwable $e) {
+                report($e);
+                $gagal[] = $folder;
+            }
+        }
+
+        if ($gagal) {
+            \Illuminate\Support\Facades\Log::warning('Pembersihan file atau folder PPDB perlu diulang.', [
+                'ppdb_id' => $id,
+                'paths' => $gagal,
+            ]);
+
+            return redirect('/super-admin/data-ppdb')->with('error',
+                'Data pendaftaran sudah dihapus, tetapi sebagian file atau folder belum terhapus. Periksa log aplikasi.');
+        }
+
+        return redirect('/super-admin/data-ppdb')->with('success',
+            'Data pendaftaran beserta dokumen dan foldernya berhasil dihapus.');
     }
 }

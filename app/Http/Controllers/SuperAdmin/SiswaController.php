@@ -4,6 +4,7 @@ namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Siswa;
+use App\Support\PpdbForm;
 use App\Models\User;
 use App\Models\Kelas;
 use Illuminate\Http\Request;
@@ -48,16 +49,20 @@ class SiswaController extends Controller
     {
         $this->checkAccess();
         $siswa = Siswa::findOrFail($id);
-        $data = $request->validate([
-            'nik_anak' => ['required', 'digits:16', Rule::unique($siswa->getTable(), 'nik_anak')->ignore($siswa->id)],
+        $rules = [
+            'nik_anak' => ['nullable', 'digits:16', Rule::unique($siswa->getTable(), 'nik_anak')->ignore($siswa->id)],
             'nama' => 'required|string|max:150',
             'tempat_lahir' => 'required|string|max:100',
             'tanggal_lahir' => 'required|date|before_or_equal:today',
             'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
             'agama' => 'required|string|max:30',
             'ukuran_baju' => 'nullable|in:S,M,L,XL,Jumbo',
-            'anak_ke' => 'nullable|integer|min:1|max:15',
-            'jumlah_saudara' => 'nullable|integer|min:0|max:15',
+            'tinggi_badan' => 'nullable|numeric|decimal:0,2|min:30|max:250',
+            'berat_badan' => 'nullable|numeric|decimal:0,2|min:1|max:300',
+            'penghasilan_ayah' => 'nullable|integer|min:0|max:999999999999',
+            'penghasilan_ibu' => 'nullable|integer|min:0|max:999999999999',
+            'anak_ke' => 'nullable|integer|min:1|max:30',
+            'jumlah_saudara' => 'nullable|integer|min:0|max:30',
             'nama_ayah' => 'nullable|string|max:150',
             'nama_ibu' => 'nullable|string|max:150',
             'nama_wali' => 'nullable|string|max:150',
@@ -66,7 +71,30 @@ class SiswaController extends Controller
             'no_hp_orang_tua' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9]{8,19}$/'],
             'email_orang_tua' => 'nullable|email|max:150',
             'alamat' => 'required|string|max:2000',
-        ]);
+        ];
+        // Hanya Super Admin yang dapat menetapkan NIS/NISN.
+        $rules['nis'] = ['nullable','string','max:30', Rule::unique('siswas','nis')->ignore($siswa->id)];
+        $rules['nisn'] = ['nullable','digits:10', Rule::unique('siswas','nisn')->ignore($siswa->id)];
+        foreach (PpdbForm::newColumns() as $key) {
+            if ($key === 'nama_wali') continue;
+            $rules[$key] = str_replace('required|', 'nullable|', PpdbForm::fields()[$key]['rules']);
+        }
+        $rules['tanggal_masuk_sekolah_asal'] = 'nullable|date_format:Y-m-d|after_or_equal:tanggal_lahir|before_or_equal:today';
+        $rules['no_kitas'] = ['nullable','string','max:40',Rule::unique('siswas','no_kitas')->ignore($siswa->id)];
+        $data = $request->validate($rules);
+        if (blank($data['nik_anak'] ?? null) && blank($data['no_kitas'] ?? null)) {
+            throw ValidationException::withMessages(['nik_anak'=>'Isi NIK atau nomor KITAS.']);
+        }
+        if (($data['kewarganegaraan'] ?? null) === 'WNI' && blank($data['nik_anak'] ?? null)) {
+            throw ValidationException::withMessages(['nik_anak'=>'NIK wajib untuk WNI.']);
+        }
+        if (($data['jenis_pendaftaran'] ?? $siswa->jenis_pendaftaran) !== 'pindahan') {
+            $data['sekolah_asal'] = null;
+            $data['tanggal_masuk_sekolah_asal'] = null;
+        }
+        if (!empty($data['tahun_mulai_beasiswa']) && !empty($data['tahun_selesai_beasiswa']) && $data['tahun_selesai_beasiswa'] < $data['tahun_mulai_beasiswa']) {
+            throw ValidationException::withMessages(['tahun_selesai_beasiswa'=>'Tahun selesai tidak boleh sebelum tahun mulai.']);
+        }
         DB::transaction(function () use ($siswa, $data) {
             $user = User::lockForUpdate()->findOrFail($siswa->user_id);
             $row = Siswa::lockForUpdate()->findOrFail($siswa->id);

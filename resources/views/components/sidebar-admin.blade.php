@@ -6,7 +6,7 @@
             class="d-flex align-items-center gap-2.5 text-white text-decoration-none">
             <div class="rounded-xl d-flex align-items-center justify-content-center shadow-sm"
                 style="width:42px;height:42px;background:#2E7D5B;color:#fff;">
-                <img src="{{ asset('assets/img/logo_tk.png') }}" alt="Logo TK Ade Irma"
+                <img src="{{ asset('assets/img/logo_tk_biru.png') }}" alt="Logo TK Ade Irma"
                     style="width: 100%; height: 100%; object-fit: contain; padding: 5px;">
             </div>
             <div class="d-flex flex-column ms-3">
