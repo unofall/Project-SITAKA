@@ -279,9 +279,20 @@
         </a>
     </div>
 
+
     @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
+        <div class="alert alert-success alert-dismissible fade show border-0 rounded-xl mb-4" role="alert">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
+
+            {{ session('success') }}
+
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup">
+            </button>
+
+        </div>
     @endif
+
     @if (session('error'))
         <div class="alert alert-danger">{{ session('error') }}</div>
     @endif
@@ -462,9 +473,9 @@
                                 <div
                                     class="student-avatar bg-sitaka-light text-sitaka-dark position-relative overflow-hidden">
                                     <span>{{ $initial }}</span>
-                                    <img src="{{ url('/super-admin/data-siswa/' . $siswa->id . '/foto') }}" loading="lazy"
-                                        alt="" class="position-absolute w-100 h-100" style="object-fit:cover"
-                                        onerror="this.remove()">
+                                    <img src="{{ url('/super-admin/data-siswa/' . $siswa->id . '/foto') }}"
+                                        loading="lazy" alt="" class="position-absolute w-100 h-100"
+                                        style="object-fit:cover" onerror="this.remove()">
                                 </div>
                             </td>
                             <td class="text-start"><strong>{{ $siswa->nama }}</strong><small

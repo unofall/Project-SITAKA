@@ -9,6 +9,8 @@ use App\Http\Controllers\SuperAdmin\HomeController as SuperAdminHomeController;
 use App\Http\Controllers\SuperAdmin\PpdbController as SuperAdminPpdbController;
 use App\Http\Controllers\SuperAdmin\SiswaController;
 use App\Http\Controllers\SuperAdmin\UserController;
+use App\Http\Controllers\SuperAdmin\TahunAjaranController;
+use App\Http\Controllers\SuperAdmin\KelasController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -136,10 +138,18 @@ Route::middleware(['auth', 'active', 'role:super_admin'])
         Route::get('/data-kelas', function () {
             return view('super-admin.kelas.index');
         });
+        // Kelola Kelas & Rombel
+        Route::get('/data-kelas', [KelasController::class, 'index']);
+        Route::post('/add-kelas', [KelasController::class, 'add']);
+        Route::get('/detail-kelas/{id}', [KelasController::class, 'detail']);
+        Route::put('/update-kelas/{id}', [KelasController::class, 'update']);
+        Route::delete('/delete-kelas/{id}', [KelasController::class, 'delete']);
 
-        Route::get('/data-tahun-ajaran', function () {
-            return view('super-admin.tahun-ajaran.index');
-        });
+        Route::get('/data-tahun-ajaran', [TahunAjaranController::class, 'index']);
+        Route::post('/add-tahun-ajaran', [TahunAjaranController::class, 'add']);
+        Route::put('/update-tahun-ajaran/{id}', [TahunAjaranController::class, 'update']);
+        Route::patch('/aktifkan-tahun-ajaran/{id}', [TahunAjaranController::class, 'aktifkan']);
+        Route::delete('/delete-tahun-ajaran/{id}', [TahunAjaranController::class, 'delete']);
 
         Route::get('/data-ppdb', [SuperAdminPpdbController::class, 'index']);
         Route::get('/data-ppdb/{id}', [SuperAdminPpdbController::class, 'detail']);

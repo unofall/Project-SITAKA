@@ -17,11 +17,15 @@ class TahunAjaran extends Model
     protected $fillable = [
         'tahun_ajaran',
         'semester',
+        'tanggal_mulai',
+        'tanggal_selesai',
         'is_active',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'tanggal_mulai' => 'date',
+        'tanggal_selesai' => 'date',
     ];
 
     public function kelas(): HasMany
