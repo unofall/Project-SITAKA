@@ -1,113 +1,220 @@
 @extends('layouts.super-admin')
 
-@section('title', 'Data Kelas & Rombel — SIATAKA')
+@section('title', 'Data Kelas & Rombel — SITAKA')
 
 @section('content')
-
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
-    <div>
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb small mb-1">
-                <li class="breadcrumb-item"><a href="{{ route('super-admin.dashboard') }}" class="text-decoration-none text-sitaka-primary">Dashboard</a></li>
-                <li class="breadcrumb-item active text-muted" aria-current="page">Data Kelas & Rombel</li>
-            </ol>
-        </nav>
-        <h1 class="font-heading fs-3 fw-black text-sitaka-dark mb-0">Data Kelas TK Ade Irma</h1>
-        <small class="text-muted">Manajemen kelompok kelas TK A dan TK B dengan kuota ideal maksimal 15 siswa per kelas.</small>
+    @php
+        $totalKapasitas = $kelas->sum('kapasitas');
+        $totalSiswa = $kelas->sum('siswa_aktif_count');
+        $totalSisa = $kelas->sum(fn ($rombel) => max(0, $rombel->kapasitas - $rombel->siswa_aktif_count));
+        $statistik = [
+            ['label' => 'Total Kelas', 'nilai' => $kelas->count(), 'icon' => 'bi-door-open-fill', 'warna' => 'primary'],
+            ['label' => 'Siswa Aktif', 'nilai' => $totalSiswa, 'icon' => 'bi-people-fill', 'warna' => 'success'],
+            ['label' => 'Total Kapasitas', 'nilai' => $totalKapasitas, 'icon' => 'bi-grid-3x3-gap-fill', 'warna' => 'info'],
+            ['label' => 'Sisa Kuota', 'nilai' => $totalSisa, 'icon' => 'bi-person-plus-fill', 'warna' => 'warning'],
+        ];
+    @endphp
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb small mb-1">
+                    <li class="breadcrumb-item"><a href="{{ route('super-admin.dashboard') }}" class="text-decoration-none text-sitaka-primary">Dashboard</a></li>
+                    <li class="breadcrumb-item active text-muted" aria-current="page">Data Kelas & Rombel</li>
+                </ol>
+            </nav>
+            <h1 class="font-heading fs-3 fw-black text-sitaka-dark mb-0">Data Kelas TK Ade Irma</h1>
+            <small class="text-muted">Manajemen kelompok kelas TK A dan TK B dengan kapasitas maksimal 15 siswa per kelas.</small>
+        </div>
+        @if ($periode && $gurus->isNotEmpty())
+            <a href="#modalKelasTambah" data-bs-toggle="modal" class="btn btn-sitaka-primary">
+                <i class="bi bi-plus-circle-fill me-1"></i> Tambah Kelas Baru
+            </a>
+        @else
+            <span class="btn btn-sitaka-primary disabled" aria-disabled="true">
+                <i class="bi bi-plus-circle-fill me-1"></i> Tambah Kelas Baru
+            </span>
+        @endif
     </div>
-    <button class="btn btn-sitaka-primary" onclick="alert('Formulir tambah rombel kelas.');">
-        <i class="bi bi-plus-circle-fill me-1"></i> Tambah Kelas Baru
-    </button>
-</div>
 
-{{-- Grid Kelas Cards --}}
-<div class="row g-4 mb-4">
-    {{-- Kelas TK A-1 --}}
-    <div class="col-lg-4 col-md-6">
-        <div class="card-sitaka p-4 bg-white border-0 shadow-sm rounded-3xl h-100 d-flex flex-column justify-content-between">
-            <div>
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="badge bg-sitaka-light text-sitaka-dark fw-bold rounded-pill px-3 py-1">Usia 4–5 Tahun</span>
-                    <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2.5 py-1 small">Penuh</span>
-                </div>
-                <h3 class="font-heading fs-4 fw-black text-sitaka-dark mb-1">Kelas TK A-1</h3>
-                <p class="text-muted small mb-3">Sentra Bahan Alam & Sains</p>
+    @if (session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+    @if (session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-                <div class="p-3 rounded-2xl bg-sitaka-mint mb-3 small">
-                    <div class="d-flex justify-content-between mb-1">
-                        <span class="text-muted">Wali Kelas:</span>
-                        <strong class="text-sitaka-dark">Dewi Anggraeni, S.Pd.</strong>
+    <div class="row g-3 mb-4">
+        @foreach ($statistik as $item)
+            <div class="col-6 col-lg-3">
+                <div class="card-sitaka bg-white shadow-sm rounded-3xl p-3 h-100 d-flex align-items-center gap-3">
+                    <div class="rounded-3 p-3 bg-{{ $item['warna'] }} bg-opacity-10 text-{{ $item['warna'] }}">
+                        <i class="bi {{ $item['icon'] }} fs-4"></i>
                     </div>
-                    <div class="d-flex justify-content-between">
-                        <span class="text-muted">Jumlah Siswa:</span>
-                        <strong class="text-sitaka-primary">15 / 15 Anak (100%)</strong>
+                    <div><small class="text-muted">{{ $item['label'] }}</small>
+                        <div class="fs-4 fw-bold text-sitaka-dark">{{ $item['nilai'] }}</div>
                     </div>
                 </div>
             </div>
-            <div class="d-flex gap-2 pt-2 border-top border-light">
-                <button class="btn btn-sm btn-sitaka-outline w-100 rounded-xl">Lihat Siswa</button>
-                <button class="btn btn-sm btn-light rounded-xl"><i class="bi bi-pencil"></i></button>
+        @endforeach
+    </div>
+
+    <div class="card-sitaka bg-white shadow-sm rounded-3xl p-3 mb-4">
+        <form method="GET" action="{{ url('/super-admin/data-kelas') }}" class="row g-3 align-items-end">
+            <div class="col-12 col-md-5">
+                <label for="periode-filter" class="form-label small fw-bold">Tahun Ajaran & Semester</label>
+                <select id="periode-filter" name="periode" class="form-select" onchange="this.form.submit()">
+                    <option value="">Pilih periode aktif</option>
+                    @foreach ($periodes as $item)
+                        <option value="{{ $item->id }}" @selected($periode && $periode->id == $item->id)>
+                            {{ $item->tahun_ajaran }} — {{ ucfirst($item->semester) }}{{ $item->is_active ? ' (Aktif)' : '' }}
+                        </option>
+                    @endforeach
+                </select>
             </div>
+            <div class="col-6 col-md-3">
+                <label for="tingkat-filter" class="form-label small fw-bold">Tingkat</label>
+                <select id="tingkat-filter" class="form-select">
+                    <option value="">Semua Tingkat</option>
+                    <option value="A">TK A</option>
+                    <option value="B">TK B</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-4">
+                <label for="cari-kelas" class="form-label small fw-bold">Cari Kelas / Wali Kelas</label>
+                <input id="cari-kelas" class="form-control" type="search" placeholder="Cari kelas...">
+            </div>
+        </form>
+    </div>
+
+    @if ($periodeGanda)
+        <div class="alert alert-warning">Terdapat beberapa periode aktif. Perbaiki status di menu Tahun Ajaran. Saat ini kelas hanya ditampilkan berdasarkan periode yang kamu pilih.</div>
+    @elseif (!$periodeAktif)
+        <div class="alert alert-warning">
+            Belum ada periode aktif. <a href="{{ url('/super-admin/tahun-ajaran') }}" class="alert-link">Kelola Tahun Ajaran</a> atau pilih periode untuk menyiapkan kelas.
+        </div>
+    @endif
+    @if ($periode && !$periode->is_active)
+        <div class="alert alert-info small">
+            <i class="bi bi-info-circle me-1"></i> Periode ini nonaktif. Kelas dapat disiapkan atau dilihat, tetapi tidak dapat digunakan untuk penerimaan PPDB sebelum periode diaktifkan.
+        </div>
+    @endif
+    @if ($gurus->isEmpty())
+        <div class="alert alert-warning">Belum ada guru dengan status dan akun aktif. Tambahkan atau aktifkan guru untuk membuat kelas baru.</div>
+    @endif
+
+    <div class="row g-4 mb-4" id="grid-kelas">
+        @forelse ($kelas as $rombel)
+            @php
+                $jumlah = $rombel->siswa_aktif_count;
+                $kapasitas = (int) $rombel->kapasitas;
+                $sisa = max(0, $kapasitas - $jumlah);
+                $persen = $kapasitas > 0 ? round($jumlah / $kapasitas * 100) : 0;
+                $digunakan = $rombel->siswa_count + $rombel->absensi_siswa_count + $rombel->rapor_count > 0;
+                $waliAktif = $gurus->contains('id', $rombel->wali_guru_id);
+            @endphp
+            <div class="col-lg-4 col-md-6 kelas-item" data-tingkat="{{ $rombel->tingkat }}"
+                data-cari="{{ $rombel->nama_kelas }} {{ $rombel->waliGuru->nama_lengkap ?? '' }}">
+                <div class="card-sitaka p-4 bg-white border-0 shadow-sm rounded-3xl h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <span class="badge {{ $rombel->tingkat === 'A' ? 'bg-sitaka-light text-sitaka-dark' : 'bg-warning bg-opacity-25 text-dark' }} fw-bold rounded-pill px-3 py-2">
+                                TK {{ $rombel->tingkat }} · Usia {{ $rombel->tingkat === 'A' ? '4–5' : '5–6' }} Tahun
+                            </span>
+                            @if ($sisa === 0)
+                                <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2 py-2">
+                                    {{ $jumlah > $kapasitas ? 'Melebihi kapasitas' : 'Penuh' }}
+                                </span>
+                            @else
+                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-2">Sisa {{ $sisa }} Kursi</span>
+                            @endif
+                        </div>
+                        <h3 class="font-heading fs-4 fw-black text-sitaka-dark mb-1">{{ $rombel->nama_kelas }}</h3>
+                        <p class="text-muted small mb-3">{{ $rombel->tahunAjaran->tahun_ajaran }} · Semester {{ ucfirst($rombel->tahunAjaran->semester) }}</p>
+                        <div class="p-3 rounded-2xl bg-sitaka-mint mb-3 small">
+                            <div class="d-flex justify-content-between gap-2 mb-2">
+                                <span class="text-muted">Wali Kelas:</span>
+                                <strong class="text-sitaka-dark text-end">
+                                    {{ $rombel->waliGuru->nama_lengkap ?? 'Belum ditentukan' }}
+                                    @unless ($waliAktif)
+                                        <span class="d-block small text-danger">Nonaktif / tidak tersedia</span>
+                                    @endunless
+                                </strong>
+                            </div>
+                            <div class="d-flex justify-content-between gap-2 mb-2">
+                                <span class="text-muted">Siswa Aktif:</span>
+                                <strong class="text-sitaka-primary">{{ $jumlah }} / {{ $kapasitas }} Anak ({{ $persen }}%)</strong>
+                            </div>
+                            <div class="progress" style="height: 7px" role="progressbar" aria-label="Kapasitas terisi" aria-valuenow="{{ min(100, $persen) }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar {{ $sisa === 0 ? 'bg-danger' : 'bg-success' }}" style="width: {{ min(100, $persen) }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 pt-2 border-top border-light">
+                        <a href="{{ url('/super-admin/detail-kelas/' . $rombel->id) }}" class="btn btn-sm btn-sitaka-outline flex-grow-1 rounded-xl"><i class="bi bi-people me-1"></i> Lihat Siswa</a>
+                        <a href="#modalKelas{{ $rombel->id }}" data-bs-toggle="modal" class="btn btn-sm btn-light text-primary rounded-xl" title="Edit Kelas" aria-label="Edit Kelas"><i class="bi bi-pencil-square"></i></a>
+                        @if (!$digunakan)
+                            <form method="POST" action="{{ url('/super-admin/delete-kelas/' . $rombel->id) }}">
+                                @csrf
+                                @method('DELETE')
+                                <a href="#" class="btn btn-sm btn-light text-danger rounded-xl" title="Hapus Kelas" aria-label="Hapus Kelas" onclick="event.preventDefault(); if (confirm('Yakin ingin menghapus kelas ini?')) this.closest('form').requestSubmit();"><i class="bi bi-trash"></i></a>
+                            </form>
+                        @else
+                            <span class="btn btn-sm btn-light text-muted disabled rounded-xl" title="Kelas sudah digunakan"><i class="bi bi-lock"></i></span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        @empty
+            <div class="col-12">
+                <div class="card-sitaka bg-white shadow-sm rounded-3xl p-5 text-center text-muted">
+                    <i class="bi bi-door-closed fs-1 d-block mb-2"></i>
+                    {{ $periode ? 'Belum ada kelas pada periode ini.' : 'Silakan pilih tahun ajaran dan semester.' }}
+                </div>
+            </div>
+        @endforelse
+        <div id="kelas-tidak-ditemukan" class="col-12 d-none">
+            <div class="card-sitaka bg-white shadow-sm rounded-3xl p-4 text-center text-muted">Tidak ada kelas yang sesuai pencarian.</div>
         </div>
     </div>
 
-    {{-- Kelas TK A-2 --}}
-    <div class="col-lg-4 col-md-6">
-        <div class="card-sitaka p-4 bg-white border-0 shadow-sm rounded-3xl h-100 d-flex flex-column justify-content-between">
-            <div>
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="badge bg-sitaka-light text-sitaka-dark fw-bold rounded-pill px-3 py-1">Usia 4–5 Tahun</span>
-                    <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2.5 py-1 small">Sisa 1 Kursi</span>
-                </div>
-                <h3 class="font-heading fs-4 fw-black text-sitaka-dark mb-1">Kelas TK A-2</h3>
-                <p class="text-muted small mb-3">Sentra Balok & Konstruksi</p>
+    @if ($periode && $gurus->isNotEmpty())
+        @include('super-admin.kelas.form', ['rombel' => null])
+    @endif
+    @foreach ($kelas as $rombel)
+        @include('super-admin.kelas.form', ['rombel' => $rombel])
+    @endforeach
 
-                <div class="p-3 rounded-2xl bg-sitaka-mint mb-3 small">
-                    <div class="d-flex justify-content-between mb-1">
-                        <span class="text-muted">Wali Kelas:</span>
-                        <strong class="text-sitaka-dark">Anisa Fitriani, S.Pd.</strong>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <span class="text-muted">Jumlah Siswa:</span>
-                        <strong class="text-sitaka-primary">14 / 15 Anak (93%)</strong>
-                    </div>
-                </div>
-            </div>
-            <div class="d-flex gap-2 pt-2 border-top border-light">
-                <button class="btn btn-sm btn-sitaka-outline w-100 rounded-xl">Lihat Siswa</button>
-                <button class="btn btn-sm btn-light rounded-xl"><i class="bi bi-pencil"></i></button>
-            </div>
-        </div>
-    </div>
-
-    {{-- Kelas TK B-1 --}}
-    <div class="col-lg-4 col-md-6">
-        <div class="card-sitaka p-4 bg-white border-0 shadow-sm rounded-3xl h-100 d-flex flex-column justify-content-between">
-            <div>
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="badge bg-warning bg-opacity-25 text-dark fw-bold rounded-pill px-3 py-1">Usia 5–6 Tahun</span>
-                    <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2.5 py-1 small">Penuh</span>
-                </div>
-                <h3 class="font-heading fs-4 fw-black text-sitaka-dark mb-1">Kelas TK B-1</h3>
-                <p class="text-muted small mb-3">Sentra Persiapan Menuju SD</p>
-
-                <div class="p-3 rounded-2xl bg-sitaka-mint mb-3 small">
-                    <div class="d-flex justify-content-between mb-1">
-                        <span class="text-muted">Wali Kelas:</span>
-                        <strong class="text-sitaka-dark">Nur Hasanah, S.Psi.</strong>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <span class="text-muted">Jumlah Siswa:</span>
-                        <strong class="text-sitaka-primary">15 / 15 Anak (100%)</strong>
-                    </div>
-                </div>
-            </div>
-            <div class="d-flex gap-2 pt-2 border-top border-light">
-                <button class="btn btn-sm btn-sitaka-outline w-100 rounded-xl">Lihat Siswa</button>
-                <button class="btn btn-sm btn-light rounded-xl"><i class="bi bi-pencil"></i></button>
-            </div>
-        </div>
-    </div>
-</div>
-
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const cari = document.getElementById('cari-kelas');
+            const tingkat = document.getElementById('tingkat-filter');
+            const items = document.querySelectorAll('.kelas-item');
+            function filterKelas() {
+                let terlihat = 0;
+                items.forEach(function (item) {
+                    const cocok = (!tingkat.value || item.dataset.tingkat === tingkat.value)
+                        && item.dataset.cari.toLowerCase().includes(cari.value.trim().toLowerCase());
+                    item.classList.toggle('d-none', !cocok);
+                    if (cocok) terlihat++;
+                });
+                document.getElementById('kelas-tidak-ditemukan').classList.toggle('d-none', items.length === 0 || terlihat > 0);
+            }
+            cari.addEventListener('input', filterKelas);
+            tingkat.addEventListener('change', filterKelas);
+            @if ($errors->any() && old('form_kelas'))
+                const modalId = 'modalKelas' + @json(old('form_kelas'));
+                const modal = document.getElementById(modalId);
+                if (modal && window.bootstrap) bootstrap.Modal.getOrCreateInstance(modal).show();
+            @endif
+        });
+    </script>
 @endsection

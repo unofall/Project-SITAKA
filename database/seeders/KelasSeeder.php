@@ -20,7 +20,7 @@ class KelasSeeder extends SitakaSeeder
             ], [
                 'wali_guru_id' => $this->id('guru', ['nip' => $nip]),
                 'tingkat' => $tingkat,
-                'kapasitas' => 20,
+                'kapasitas' => 15,
             ]);
         }
     }
