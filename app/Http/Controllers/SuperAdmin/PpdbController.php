@@ -5,6 +5,7 @@ namespace App\Http\Controllers\SuperAdmin;
 use App\Http\Controllers\Controller;
 use App\Models\Ppdb;
 use App\Support\PpdbForm;
+use App\Support\KuotaSekolah;
 use App\Models\DokumenPpdb;
 use App\Models\Siswa;
 use App\Models\User;
@@ -37,9 +38,15 @@ class PpdbController extends Controller
         $this->checkAccess();
         $ppdb = Ppdb::with(['dokumen', 'user', 'siswa.kelas'])->findOrFail($id);
         $kelas = Kelas::whereIn('thn_ajaran_id', DB::table('tahun_ajaran')
-            ->where('is_active', true)->select('id'))->orderBy('nama_kelas')->get();
+            ->where('is_active', true)->select('id'))
+            ->withCount(['siswa as siswa_aktif_count' => fn ($q) => $q->where('status', 'aktif')])
+            ->orderBy('nama_kelas')->get();
         $emailLogin = $ppdb->user?->email ?? $this->emailLogin($ppdb);
-        return view('super-admin.ppdb.detail', compact('ppdb', 'kelas', 'emailLogin'));
+        $kuotaSekolah = KuotaSekolah::MAKSIMAL;
+        $jumlahAktifSekolah = KuotaSekolah::jumlahAktif();
+        $sisaKuotaSekolah = KuotaSekolah::sisa($jumlahAktifSekolah);
+        return view('super-admin.ppdb.detail', compact('ppdb', 'kelas', 'emailLogin',
+            'kuotaSekolah', 'jumlahAktifSekolah', 'sisaKuotaSekolah'));
     }
 
     private function pastikanTerbuka(Ppdb $ppdb): void
@@ -231,14 +238,8 @@ class PpdbController extends Controller
                     throw ValidationException::withMessages(['ppdb' => 'NIK ini sudah terdapat pada data siswa.']);
                 }
                 $kelas = Kelas::lockForUpdate()->findOrFail($data['kelas_id']);
-                $tahun = DB::table('tahun_ajaran')->where('id', $kelas->thn_ajaran_id)->lockForUpdate()->first();
-                if (!$tahun || !$tahun->is_active) {
-                    throw ValidationException::withMessages(['kelas_id' => 'Tahun ajaran kelas tidak aktif.']);
-                }
-                $jumlah = Siswa::where('kelas_id', $kelas->id)->where('status', 'aktif')->count();
-                if ($jumlah >= $kelas->kapasitas) {
-                    throw ValidationException::withMessages(['kelas_id' => 'Kapasitas kelas sudah penuh.']);
-                }
+                $tahun = KuotaSekolah::kunciPeriodeAktif($kelas->thn_ajaran_id, 'kelas_id');
+                KuotaSekolah::pastikanTersedia('kelas_id');
                 // Riwayat sekolah asal berbeda dari tanggal masuk TK Ade Irma.
                 if ($ppdb->jenis_pendaftaran === 'pindahan') {
                     $tanggalAsal = $ppdb->tanggal_masuk_sekolah_asal ?: ($data['tanggal_masuk_sekolah_asal'] ?? null);
@@ -287,7 +288,7 @@ class PpdbController extends Controller
                 $ppdb->pilihan_program = 'TK ' . $kelas->tingkat;
                 $ppdb->status_daftar = 'diterima';
                 $ppdb->save();
-            });
+            }, 3);
         } catch (QueryException $e) {
             if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
                 throw ValidationException::withMessages(['ppdb' => 'Email atau NIK sudah digunakan. Periksa kembali data.']);

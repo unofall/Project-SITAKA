@@ -6,7 +6,6 @@
     $nama = $pakaiOld ? old('nama_kelas') : ($rombel->nama_kelas ?? '');
     $tingkat = $pakaiOld ? old('tingkat') : ($rombel->tingkat ?? '');
     $wali = $pakaiOld ? old('wali_guru_id') : ($rombel->wali_guru_id ?? '');
-    $kapasitas = $pakaiOld ? old('kapasitas') : ($rombel->kapasitas ?? 15);
     $periodeForm = $rombel ? $rombel->tahunAjaran : $periode;
 @endphp
 
@@ -37,8 +36,10 @@
                     </div>
                 @endif
                 <div class="mb-3">
-                    <label for="periode-{{ $formId }}" class="form-label fw-bold">Tahun Ajaran & Semester</label>
-                    <input id="periode-{{ $formId }}" class="form-control" type="text" value="{{ $periodeForm->tahun_ajaran }} — {{ ucfirst($periodeForm->semester) }}" readonly>
+                    <div class="form-label fw-bold">Tahun Ajaran & Semester</div>
+                    <div class="bg-sitaka-light rounded-xl p-3 text-sitaka-dark fw-bold">
+                        <i class="bi bi-calendar-check me-2"></i>{{ $periodeForm->tahun_ajaran }} — {{ ucfirst($periodeForm->semester) }}
+                    </div>
                     @unless ($rombel)
                         <input type="hidden" name="thn_ajaran_id" value="{{ $periodeForm->id }}">
                     @endunless
@@ -75,14 +76,11 @@
                     </select>
                     <small class="text-muted">Pilihan wali baru hanya untuk guru yang aktif.</small>
                 </div>
-                <div>
-                    <label for="kapasitas-{{ $formId }}" class="form-label fw-bold">Kapasitas Kelas</label>
-                    <div class="input-group">
-                        <input id="kapasitas-{{ $formId }}" class="form-control" type="number" name="kapasitas" value="{{ $kapasitas }}"
-                            min="{{ max(1, $rombel->siswa_aktif_count ?? 0) }}" max="15" required>
-                        <span class="input-group-text">siswa</span>
-                    </div>
-                    <small class="text-muted">Maksimal 15 siswa. Tidak boleh kurang dari jumlah siswa aktif.</small>
+                <div class="alert alert-light border small mb-0">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Kuota sekolah: {{ $jumlahAktifSekolah }} / {{ $kuotaSekolah }} siswa aktif.
+                    Kapasitas ideal kelas: {{ \App\Support\KuotaSekolah::IDEAL_PER_KELAS }} siswa.
+                    Boleh melebihi kapasitas ideal selama kuota sekolah masih tersedia.
                 </div>
             </div>
             <div class="modal-footer">

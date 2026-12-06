@@ -3,6 +3,10 @@
 @section('title', 'Detail Kelas — SITAKA')
 
 @section('content')
+    @php
+        $kapasitasIdeal = \App\Support\KuotaSekolah::IDEAL_PER_KELAS;
+        $jumlahAktifKelas = $siswas->where('status', 'aktif')->count();
+    @endphp
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
             <nav aria-label="breadcrumb">
@@ -26,16 +30,22 @@
         </div>
         <div class="col-6 col-md-4">
             <div class="card-sitaka bg-white shadow-sm rounded-3xl p-3 h-100">
-                <small class="text-muted"><i class="bi bi-people me-1"></i> Siswa Aktif / Kapasitas</small>
-                <div class="fs-4 fw-bold text-sitaka-dark">{{ $siswas->where('status', 'aktif')->count() }} / {{ $kelas->kapasitas }}</div>
+                <small class="text-muted"><i class="bi bi-people me-1"></i> Siswa Aktif Kelas</small>
+                <div class="fs-4 fw-bold text-sitaka-dark">{{ $jumlahAktifKelas }} / {{ $kapasitasIdeal }}</div>
+                <span class="badge {{ $jumlahAktifKelas >= $kapasitasIdeal ? 'bg-warning bg-opacity-25 text-dark' : 'bg-success bg-opacity-10 text-success' }}">
+                    {{ \App\Support\KuotaSekolah::statusKelas($jumlahAktifKelas) }}
+                </span>
             </div>
         </div>
         <div class="col-6 col-md-4">
             <div class="card-sitaka bg-white shadow-sm rounded-3xl p-3 h-100">
-                <small class="text-muted"><i class="bi bi-person-plus me-1"></i> Sisa Kuota</small>
-                <div class="fs-4 fw-bold text-sitaka-dark">{{ max(0, $kelas->kapasitas - $siswas->where('status', 'aktif')->count()) }}</div>
+                <small class="text-muted"><i class="bi bi-person-plus me-1"></i> Sisa Kuota TK</small>
+                <div class="fs-4 fw-bold text-sitaka-dark">{{ $sisaKuotaSekolah }}</div>
             </div>
         </div>
+    </div>
+    <div class="alert alert-info small">
+        Kuota TK digunakan bersama: {{ $jumlahAktifSekolah }} / {{ $kuotaSekolah }} siswa aktif. Kapasitas ideal per kelas hanya indikator, bukan batas penerimaan.
     </div>
     <div class="card-sitaka bg-white border-0 shadow-sm rounded-3xl overflow-hidden">
         <div class="p-3 border-bottom">

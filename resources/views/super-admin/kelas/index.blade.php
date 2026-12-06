@@ -4,14 +4,13 @@
 
 @section('content')
     @php
-        $totalKapasitas = $kelas->sum('kapasitas');
         $totalSiswa = $kelas->sum('siswa_aktif_count');
-        $totalSisa = $kelas->sum(fn ($rombel) => max(0, $rombel->kapasitas - $rombel->siswa_aktif_count));
+        $kapasitasIdeal = \App\Support\KuotaSekolah::IDEAL_PER_KELAS;
         $statistik = [
             ['label' => 'Total Kelas', 'nilai' => $kelas->count(), 'icon' => 'bi-door-open-fill', 'warna' => 'primary'],
-            ['label' => 'Siswa Aktif', 'nilai' => $totalSiswa, 'icon' => 'bi-people-fill', 'warna' => 'success'],
-            ['label' => 'Total Kapasitas', 'nilai' => $totalKapasitas, 'icon' => 'bi-grid-3x3-gap-fill', 'warna' => 'info'],
-            ['label' => 'Sisa Kuota', 'nilai' => $totalSisa, 'icon' => 'bi-person-plus-fill', 'warna' => 'warning'],
+            ['label' => 'Siswa Aktif Periode', 'nilai' => $totalSiswa, 'icon' => 'bi-people-fill', 'warna' => 'success'],
+            ['label' => 'Kuota TK Terisi', 'nilai' => $jumlahAktifSekolah . ' / ' . $kuotaSekolah, 'icon' => 'bi-grid-3x3-gap-fill', 'warna' => 'info'],
+            ['label' => 'Sisa Kuota TK', 'nilai' => $sisaKuotaSekolah, 'icon' => 'bi-person-plus-fill', 'warna' => 'warning'],
         ];
     @endphp
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
@@ -23,7 +22,7 @@
                 </ol>
             </nav>
             <h1 class="font-heading fs-3 fw-black text-sitaka-dark mb-0">Data Kelas TK Ade Irma</h1>
-            <small class="text-muted">Manajemen kelompok kelas TK A dan TK B dengan kapasitas maksimal 15 siswa per kelas.</small>
+            <small class="text-muted">Kapasitas ideal {{ $kapasitasIdeal }} siswa per kelas. Kuota maksimal {{ $kuotaSekolah }} siswa aktif untuk seluruh TK.</small>
         </div>
         @if ($periode && $gurus->isNotEmpty())
             <a href="#modalKelasTambah" data-bs-toggle="modal" class="btn btn-sitaka-primary">
@@ -65,6 +64,17 @@
                 </div>
             </div>
         @endforeach
+    </div>
+
+    <div class="alert {{ $sisaKuotaSekolah === 0 ? 'alert-warning' : 'alert-success' }} mb-4">
+        <i class="bi bi-info-circle me-1"></i>
+        <strong>{{ $jumlahAktifSekolah }} / {{ $kuotaSekolah }} siswa aktif.</strong>
+        @if ($sisaKuotaSekolah === 0)
+            Kuota sekolah penuh. Penerimaan dan pengaktifan siswa baru dibatasi.
+        @else
+            Tersisa {{ $sisaKuotaSekolah }} tempat yang dapat digunakan bersama oleh semua kelas.
+        @endif
+        <div class="small mt-1">Kapasitas ideal {{ $kapasitasIdeal }} siswa per kelas boleh dilampaui. Kuota TK mencakup seluruh siswa aktif, termasuk yang masih tercatat pada semester sebelumnya.</div>
     </div>
 
     <div class="card-sitaka bg-white shadow-sm rounded-3xl p-3 mb-4">
@@ -114,10 +124,9 @@
     <div class="row g-4 mb-4" id="grid-kelas">
         @forelse ($kelas as $rombel)
             @php
-                $jumlah = $rombel->siswa_aktif_count;
-                $kapasitas = (int) $rombel->kapasitas;
-                $sisa = max(0, $kapasitas - $jumlah);
-                $persen = $kapasitas > 0 ? round($jumlah / $kapasitas * 100) : 0;
+                $jumlah = (int) $rombel->siswa_aktif_count;
+                $persenIdeal = min(100, round($jumlah / $kapasitasIdeal * 100));
+                $statusIdeal = \App\Support\KuotaSekolah::statusKelas($jumlah);
                 $digunakan = $rombel->siswa_count + $rombel->absensi_siswa_count + $rombel->rapor_count > 0;
                 $waliAktif = $gurus->contains('id', $rombel->wali_guru_id);
             @endphp
@@ -129,12 +138,14 @@
                             <span class="badge {{ $rombel->tingkat === 'A' ? 'bg-sitaka-light text-sitaka-dark' : 'bg-warning bg-opacity-25 text-dark' }} fw-bold rounded-pill px-3 py-2">
                                 TK {{ $rombel->tingkat }} · Usia {{ $rombel->tingkat === 'A' ? '4–5' : '5–6' }} Tahun
                             </span>
-                            @if ($sisa === 0)
-                                <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2 py-2">
-                                    {{ $jumlah > $kapasitas ? 'Melebihi kapasitas' : 'Penuh' }}
-                                </span>
+                            @if (!$rombel->tahunAjaran->is_active)
+                                <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-2 py-2">Periode Nonaktif</span>
+                            @elseif ($periodeGanda)
+                                <span class="badge bg-warning bg-opacity-25 text-dark rounded-pill px-2 py-2">Periksa Periode</span>
+                            @elseif ($sisaKuotaSekolah === 0)
+                                <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2 py-2">Kuota TK Penuh</span>
                             @else
-                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-2">Sisa {{ $sisa }} Kursi</span>
+                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-2">Kuota TK Tersedia</span>
                             @endif
                         </div>
                         <h3 class="font-heading fs-4 fw-black text-sitaka-dark mb-1">{{ $rombel->nama_kelas }}</h3>
@@ -151,11 +162,22 @@
                             </div>
                             <div class="d-flex justify-content-between gap-2 mb-2">
                                 <span class="text-muted">Siswa Aktif:</span>
-                                <strong class="text-sitaka-primary">{{ $jumlah }} / {{ $kapasitas }} Anak ({{ $persen }}%)</strong>
+                                <strong class="{{ $jumlah >= $kapasitasIdeal ? 'text-dark' : 'text-sitaka-primary' }}">{{ $jumlah }} / {{ $kapasitasIdeal }} Anak</strong>
                             </div>
-                            <div class="progress" style="height: 7px" role="progressbar" aria-label="Kapasitas terisi" aria-valuenow="{{ min(100, $persen) }}" aria-valuemin="0" aria-valuemax="100">
-                                <div class="progress-bar {{ $sisa === 0 ? 'bg-danger' : 'bg-success' }}" style="width: {{ min(100, $persen) }}%"></div>
+                            <div class="progress mb-2" style="height: 7px;" role="progressbar" aria-label="Keterisian kapasitas ideal" aria-valuenow="{{ $persenIdeal }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar bg-{{ $jumlah >= $kapasitasIdeal ? 'warning' : 'success' }}" style="width: {{ $persenIdeal }}%"></div>
                             </div>
+                            <span class="badge {{ $jumlah >= $kapasitasIdeal ? 'bg-warning bg-opacity-25 text-dark' : 'bg-success bg-opacity-10 text-success' }}">
+                                <i class="bi {{ $jumlah >= $kapasitasIdeal ? 'bi-exclamation-circle' : 'bi-check-circle' }} me-1"></i>{{ $statusIdeal }}
+                            </span>
+                            <small class="d-block text-muted mt-2">
+                                @if ($jumlah > $kapasitasIdeal)
+                                    Melebihi kapasitas ideal sebanyak {{ $jumlah - $kapasitasIdeal }} siswa.
+                                @elseif ($jumlah < $kapasitasIdeal)
+                                    {{ $kapasitasIdeal - $jumlah }} siswa lagi menuju kapasitas ideal.
+                                @endif
+                                Kapasitas ideal bukan batas penerimaan.
+                            </small>
                         </div>
                     </div>
                     <div class="d-flex gap-2 pt-2 border-top border-light">

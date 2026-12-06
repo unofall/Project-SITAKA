@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Guru;
 use App\Models\Kelas;
 use App\Models\TahunAjaran;
+use App\Support\KuotaSekolah;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -59,9 +60,13 @@ class KelasController extends Controller
             ->orderBy('guru.nama_lengkap')->get();
 
         $periodeGanda = $aktif->count() > 1;
+        $kuotaSekolah = KuotaSekolah::MAKSIMAL;
+        $jumlahAktifSekolah = KuotaSekolah::jumlahAktif();
+        $sisaKuotaSekolah = KuotaSekolah::sisa($jumlahAktifSekolah);
 
         return view('super-admin.kelas.index', compact(
-            'kelas', 'gurus', 'periodes', 'periode', 'periodeAktif', 'periodeGanda'
+            'kelas', 'gurus', 'periodes', 'periode', 'periodeAktif', 'periodeGanda',
+            'kuotaSekolah', 'jumlahAktifSekolah', 'sisaKuotaSekolah'
         ));
     }
 
@@ -71,12 +76,9 @@ class KelasController extends Controller
             'nama_kelas' => 'required|string|max:150',
             'tingkat' => 'required|in:A,B',
             'wali_guru_id' => 'required|integer|exists:guru,id',
-            'kapasitas' => 'required|integer|min:1|max:15',
         ], [
             'nama_kelas.required' => 'Nama kelas wajib diisi.',
             'wali_guru_id.required' => 'Wali kelas wajib dipilih.',
-            'kapasitas.max' => 'Kapasitas maksimal 15 siswa per kelas.',
-            'kapasitas.min' => 'Kapasitas minimal 1 siswa.',
         ]);
     }
 
@@ -147,7 +149,7 @@ class KelasController extends Controller
             $kelas->nama_kelas = $data['nama_kelas'];
             $kelas->tingkat = $data['tingkat'];
             $kelas->wali_guru_id = $data['wali_guru_id'];
-            $kelas->kapasitas = $data['kapasitas'];
+            $kelas->kapasitas = KuotaSekolah::IDEAL_PER_KELAS;
             if (!$kelas->save()) {
                 throw ValidationException::withMessages(['kelas' => 'Data kelas gagal disimpan.']);
             }
@@ -175,20 +177,11 @@ class KelasController extends Controller
                 ]);
             }
 
-            $jumlahAktif = $kelas->siswa()->where('status', 'aktif')
-                ->lockForUpdate()->pluck('id')->count();
-
-            if ($data['kapasitas'] < $jumlahAktif) {
-                throw ValidationException::withMessages([
-                    'kapasitas' => 'Kapasitas tidak boleh kurang dari jumlah siswa aktif (' . $jumlahAktif . ').',
-                ]);
-            }
-
             // Atribut diberikan langsung agar tidak terbuang oleh fillable model lama.
             $kelas->nama_kelas = $data['nama_kelas'];
             $kelas->tingkat = $data['tingkat'];
             $kelas->wali_guru_id = $data['wali_guru_id'];
-            $kelas->kapasitas = $data['kapasitas'];
+            $kelas->kapasitas = KuotaSekolah::IDEAL_PER_KELAS;
 
             if (!$kelas->isDirty()) {
                 return [$kelas->thn_ajaran_id, false];
@@ -209,7 +202,11 @@ class KelasController extends Controller
         $this->checkAccess();
         $kelas = Kelas::with(['waliGuru', 'tahunAjaran'])->findOrFail($id);
         $siswas = $kelas->siswa()->orderBy('nama')->get();
-        return view('super-admin.kelas.detail', compact('kelas', 'siswas'));
+        $kuotaSekolah = KuotaSekolah::MAKSIMAL;
+        $jumlahAktifSekolah = KuotaSekolah::jumlahAktif();
+        $sisaKuotaSekolah = KuotaSekolah::sisa($jumlahAktifSekolah);
+        return view('super-admin.kelas.detail', compact('kelas', 'siswas',
+            'kuotaSekolah', 'jumlahAktifSekolah', 'sisaKuotaSekolah'));
     }
 
     public function delete($id)

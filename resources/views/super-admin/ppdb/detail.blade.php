@@ -273,7 +273,13 @@
                 <h2 class="fs-6 fw-bold text-sitaka-dark">Konfirmasi Penerimaan</h2>
                 <p class="small text-muted">Setelah diterima, akun login dan profil siswa dibuat secara otomatis. Pastikan
                     seluruh data benar.</p>
-                @if (!$semuaValid)
+                <div class="alert {{ $sisaKuotaSekolah === 0 ? 'alert-danger' : 'alert-info' }} small">
+                    <strong>Kuota TK: {{ $jumlahAktifSekolah }} / {{ $kuotaSekolah }} siswa aktif.</strong>
+                    {{ $sisaKuotaSekolah === 0 ? 'Kuota penuh. Penerimaan siswa baru belum dapat dilakukan.' : 'Sisa kuota bersama: ' . $sisaKuotaSekolah . ' siswa.' }}
+                </div>
+                @if ($sisaKuotaSekolah === 0)
+                    <div class="alert alert-warning small">Tunggu hingga tersedia kuota sekolah sebelum menerima pendaftar ini. Status pendaftaran tetap tersimpan.</div>
+                @elseif (!$semuaValid)
                     <div class="alert alert-warning small">Seluruh berkas, termasuk bukti pembayaran, harus valid sebelum
                         siswa dapat diterima.</div>
                 @elseif($kelas->isEmpty())
@@ -289,9 +295,15 @@
                                     <option value="">Pilih Kelas</option>
                                     @foreach ($kelas as $k)
                                         <option value="{{ $k->id }}" @selected((string) old('kelas_id') === (string) $k->id)>
-                                            {{ $k->nama_kelas }} (TK {{ $k->tingkat }})</option>
+                                            {{ $k->nama_kelas }} (TK {{ $k->tingkat }}) — {{ $k->siswa_aktif_count }}/{{ \App\Support\KuotaSekolah::IDEAL_PER_KELAS }} siswa
+                                            @if ($k->siswa_aktif_count >= \App\Support\KuotaSekolah::IDEAL_PER_KELAS)
+                                                — {{ \App\Support\KuotaSekolah::statusKelas((int) $k->siswa_aktif_count) }}
+                                            @endif
+                                        </option>
                                     @endforeach
-                                </select></div>
+                                </select>
+                                <small class="text-muted">Kapasitas ideal {{ \App\Support\KuotaSekolah::IDEAL_PER_KELAS }} siswa per kelas boleh dilampaui jika kuota TK masih tersedia.</small>
+                            </div>
                             <div class="col-md-6">
                                 <label for="tanggal_masuk" class="form-label small fw-bold">Tanggal Masuk TK Ade Irma</label>
                                 <input type="date" id="tanggal_masuk" class="form-control" value="{{ now()->toDateString() }}" disabled>
@@ -326,7 +338,7 @@
                 <form method="POST" action="/super-admin/data-ppdb/{{ $ppdb->id }}/tolak"
                     onsubmit="return confirm('Yakin ingin menolak pendaftaran ini?')">
                     @csrf
-                    <a href="/super-admin/data-ppdb/{{ $ppdb->id }}/tolak" class="btn btn-outline-danger"
+                    <a href="#" class="btn btn-outline-danger"
                         onclick="event.preventDefault(); this.closest('form').requestSubmit();"><i
                             class="bi bi-x-circle me-1"></i> Tolak Pendaftaran</a>
                 </form>

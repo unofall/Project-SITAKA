@@ -5,6 +5,7 @@ namespace App\Http\Controllers\SuperAdmin;
 use App\Http\Controllers\Controller;
 use App\Models\Siswa;
 use App\Support\PpdbForm;
+use App\Support\KuotaSekolah;
 use App\Models\User;
 use App\Models\Kelas;
 use Illuminate\Http\Request;
@@ -122,15 +123,13 @@ class SiswaController extends Controller
                 throw ValidationException::withMessages(['status' => 'Status atau kelas siswa berubah. Muat ulang halaman. Siswa lulus/pindah tidak dapat diaktifkan dari sini.']);
             }
             if ($data['status'] === 'aktif') {
-                $tahun = DB::table('tahun_ajaran')->where('id', $kelas->thn_ajaran_id)->lockForUpdate()->first();
-                if (!$tahun || !$tahun->is_active || $siswa->tahun_ajaran_id != $tahun->id) {
+                $tahun = KuotaSekolah::kunciPeriodeAktif($kelas->thn_ajaran_id, 'status');
+                if ((int) $siswa->tahun_ajaran_id !== (int) $tahun->id) {
                     throw ValidationException::withMessages(['status' => 'Kelas siswa tidak berada pada tahun ajaran aktif.']);
                 }
-                // Locking read agar jumlah terbaru dipakai setelah lock kelas diperoleh.
-                $jumlah = Siswa::where('kelas_id', $kelas->id)->where('status', 'aktif')
-                    ->where('id', '!=', $siswa->id)->lockForUpdate()->pluck('id')->count();
-                if ($jumlah >= $kelas->kapasitas) {
-                    throw ValidationException::withMessages(['status' => 'Kapasitas kelas sudah penuh.']);
+                // Siswa yang sudah aktif tidak menambah kuota.
+                if ($siswa->status !== 'aktif') {
+                    KuotaSekolah::pastikanTersedia('status');
                 }
             }
             $siswa->status = $data['status'];

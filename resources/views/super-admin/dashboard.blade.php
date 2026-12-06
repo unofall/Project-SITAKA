@@ -142,21 +142,36 @@
         </div>
     </div>
 
-    {{-- Kapasitas kelas --}}
+    {{-- Kuota sekolah dan jumlah siswa per kelas --}}
+    @php
+        $kuotaSekolah = \App\Support\KuotaSekolah::MAKSIMAL;
+        $kapasitasIdeal = \App\Support\KuotaSekolah::IDEAL_PER_KELAS;
+        $sisaKuotaSekolah = \App\Support\KuotaSekolah::sisa((int) $siswaAktif);
+        $persenKuotaSekolah = min(100, round($siswaAktif / $kuotaSekolah * 100));
+    @endphp
     <div class="card-sitaka bg-white border-0 shadow-sm rounded-3xl mb-4 overflow-hidden">
-        <div class="p-3 p-md-4 border-bottom"><h2 class="font-heading fs-6 fw-bold text-sitaka-dark mb-1"><i class="bi bi-door-open me-2 text-sitaka-primary"></i>Kapasitas Kelas</h2><small class="text-muted">Siswa berstatus aktif pada setiap kelas di periode aktif.</small></div>
+        <div class="p-3 p-md-4 border-bottom">
+            <h2 class="font-heading fs-6 fw-bold text-sitaka-dark mb-1"><i class="bi bi-door-open me-2 text-sitaka-primary"></i>Kuota Sekolah & Kelas</h2>
+            <small class="text-muted">Kapasitas ideal {{ $kapasitasIdeal }} siswa per kelas, kuota maksimal {{ $kuotaSekolah }} siswa aktif seluruh TK.</small>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+                <strong>{{ $siswaAktif }} / {{ $kuotaSekolah }} siswa aktif</strong>
+                <span class="badge bg-{{ $sisaKuotaSekolah === 0 ? 'danger' : 'success' }}">{{ $sisaKuotaSekolah === 0 ? 'Kuota TK Penuh' : 'Sisa ' . $sisaKuotaSekolah . ' Kuota TK' }}</span>
+            </div>
+            <div class="progress dash-progress mt-2">
+                <div class="progress-bar bg-{{ $sisaKuotaSekolah === 0 ? 'danger' : 'success' }}" style="width:{{ $persenKuotaSekolah }}%"></div>
+            </div>
+            <small class="text-muted">Termasuk siswa aktif dari periode sebelumnya.</small>
+        </div>
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 dash-table small">
-                <thead class="bg-sitaka-mint text-sitaka-dark"><tr><th>KELAS</th><th>TINGKAT</th><th>SISWA / KAPASITAS</th><th>SISA KUOTA</th></tr></thead>
+                <thead class="bg-sitaka-mint text-sitaka-dark"><tr><th>KELAS</th><th>TINGKAT</th><th>SISWA AKTIF / IDEAL</th><th>STATUS KELAS</th></tr></thead>
                 <tbody>
                     @forelse($kelasAktif as $kelas)
-                        @php
-                            $sisa = (int) $kelas->kapasitas - (int) $kelas->jumlah_siswa;
-                            $isi = $kelas->kapasitas > 0 ? min(100, round($kelas->jumlah_siswa / $kelas->kapasitas * 100)) : 0;
-                        @endphp
-                        <tr><td class="fw-bold">{{ $kelas->nama_kelas }}</td><td>TK {{ $kelas->tingkat }}</td><td style="min-width:160px"><span>{{ $kelas->jumlah_siswa }} / {{ $kelas->kapasitas }}</span><div class="progress dash-progress mt-1"><div class="progress-bar bg-{{ $sisa <= 0 ? 'danger' : 'success' }}" style="width:{{ $isi }}%"></div></div></td><td><span class="badge bg-{{ $sisa <= 0 ? 'danger' : 'success' }} bg-opacity-10 text-{{ $sisa <= 0 ? 'danger' : 'success' }}">{{ $sisa < 0 ? 'Melebihi '.abs($sisa) : ($sisa === 0 ? 'Penuh' : $sisa.' tersedia') }}</span></td></tr>
+                        <tr><td class="fw-bold">{{ $kelas->nama_kelas }}</td><td>TK {{ $kelas->tingkat }}</td><td>{{ $kelas->jumlah_siswa }} / {{ $kapasitasIdeal }}</td>
+                            <td><span class="badge {{ $kelas->jumlah_siswa >= $kapasitasIdeal ? 'bg-warning bg-opacity-25 text-dark' : 'bg-success bg-opacity-10 text-success' }}">{{ \App\Support\KuotaSekolah::statusKelas((int) $kelas->jumlah_siswa) }}</span></td>
+                        </tr>
                     @empty
-                        <tr><td colspan="4" class="text-center text-muted py-4">{{ $tahunAktif ? 'Belum ada kelas pada periode aktif.' : 'Kapasitas belum tersedia karena periode aktif belum ditetapkan secara tunggal.' }}</td></tr>
+                        <tr><td colspan="4" class="text-center text-muted py-4">{{ $tahunAktif ? 'Belum ada kelas pada periode aktif.' : 'Periode aktif belum ditetapkan secara tunggal.' }}</td></tr>
                     @endforelse
                 </tbody>
             </table>
